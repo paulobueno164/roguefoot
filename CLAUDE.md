@@ -78,6 +78,31 @@ src/
 
 ---
 
+## Web Frontend (`web/`)
+
+A playable browser build lives in `web/` (Vite + React + TypeScript). It does not
+touch the Rust game: the terminal version is unchanged and still the source of
+truth for every rule.
+
+```
+tools/extract_scenarios.mjs  # parses build_default_scenarios() → web/src/scenarios.js
+web/src/engine.ts            # rules ported to JS (pure functions + GameEngine)
+web/src/engine.test.ts       # vitest suite mirroring tests/*.rs
+web/src/screens/             # the 10 screens (menu, draft, hub, match, …)
+PROPOSTA_WASM.md             # proposal (not implemented) to replace engine.ts with wasm
+```
+
+- **Scenario data is never duplicated by hand.** `web/src/scenarios.js` is
+  generated and gitignored; `npm run gen:scenarios` regenerates it and `dev`,
+  `build` and `test` run it automatically.
+- **Formulas *are* duplicated** while the engine is JS. Changing
+  `resolution.rs`, `outcome_translator.rs`, `data_config.rs`, `progression.rs`,
+  `season.rs` or `achievements.rs` means updating `web/src/engine.ts` and running
+  `npm test` in `web/`. On any divergence, the Rust wins.
+- State persists to `localStorage` under `roguefoot.run.v1` /
+  `roguefoot.meta.v1` / `roguefoot.settings.v1`, mirroring `SaveData` and
+  `MetaProfile`.
+
 ## Build, Test & Run Commands
 
 ```bash
@@ -92,6 +117,14 @@ cargo check
 cargo clippy
 ```
 
+```bash
+# Web frontend (from web/)
+npm install
+npm run dev     # http://localhost:5173
+npm test        # engine tests
+npm run build   # tsc --noEmit + production build
+```
+
 ---
 
 ## Guidelines for Updating Code
@@ -100,3 +133,4 @@ cargo clippy
 2. **Preserve Backward Compatibility**: Ensure saved games (`savegame.json` and `meta_profile.json`) deserialize cleanly or handle field defaults.
 3. **Keep Tests Comprehensive**: Every module has unit tests in-file and integration tests under `tests/`. Always update and verify tests when altering formulas, scenarios, or state transitions.
 4. **Update CLAUDE.md**: Keep this reference up-to-date with any additions to data structures, scenarios, or CLI flows.
+5. **Keep the web engine in sync**: any rule change in Rust must be mirrored in `web/src/engine.ts` and its tests until the wasm migration in `PROPOSTA_WASM.md` lands.

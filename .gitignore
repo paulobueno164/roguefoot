@@ -4,3 +4,9 @@
 savegame.json
 meta_profile.json
 
+# frontend web
+node_modules/
+web/dist/
+# gerado por tools/extract_scenarios.mjs — nunca editar à mão
+web/src/scenarios.js
+design_handoff_roguefoot_web/scenarios.js

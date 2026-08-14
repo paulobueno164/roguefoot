@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" />
+<script src="scenarios.js"></script>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:oklch(0.155 0.010 152);color:oklch(0.93 0.008 140);font-family:'IBM Plex Mono',ui-monospace,SFMono-Regular,monospace;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:0}
+a{color:oklch(0.78 0.15 148);text-decoration:none}
+a:hover{color:oklch(0.87 0.13 148)}
+@keyframes rfIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes rfBlink{0%,45%{opacity:1}55%,100%{opacity:0.12}}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:oklch(0.33 0.014 150)}
+::-webkit-scrollbar-track{background:transparent}
+</style>
+</helmet>
+<div style="min-height:100vh;padding:clamp(14px,2.6vw,32px) clamp(14px,3vw,32px) 48px">
+<sc-if value="{{ crt }}" hint-placeholder-val="{{ true }}">
+<div style="position:fixed;inset:0;pointer-events:none;z-index:9;background:repeating-linear-gradient(to bottom,rgba(255,255,255,0.018) 0px,rgba(255,255,255,0.018) 1px,transparent 1px,transparent 3px);mix-blend-mode:screen"></div>
+</sc-if>
+<div style="max-width:1060px;margin:0 auto;position:relative;z-index:1">
+
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px;border-bottom:1px solid oklch(0.28 0.013 150);padding-bottom:12px;margin-bottom:22px">
+<span style="font-size:19px;font-weight:700;letter-spacing:-0.01em">rogueFoot</span>
+<span style="font-size:10.5px;letter-spacing:0.16em;color:oklch(0.62 0.012 145)">DIVISION 4 · ROAD TO PROMOTION</span>
+<span style="flex:1 1 40px"></span>
+<span style="font-size:11px;color:oklch(0.56 0.012 145)">{{ careerLine }}</span>
+</div>
+
+<sc-if value="{{ isMenu }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;gap:20px;max-width:620px">
+<div style="font-size:12.5px;line-height:1.7;color:oklch(0.62 0.012 145)">Create a footballer, survive five fixtures, hit 10 points and win promotion.<br />Contested d10 pools decide every choice.<span style="animation:rfBlink 1.1s steps(1) infinite;color:oklch(0.78 0.15 148)">▌</span></div>
+<sc-if value="{{ hasSave }}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid oklch(0.40 0.06 148);background:oklch(0.20 0.016 150);padding:13px 15px">
+<div style="font-size:10.5px;letter-spacing:0.14em;color:oklch(0.78 0.15 148);margin-bottom:5px">SAVED RUN FOUND</div>
+<div style="font-size:13px;color:oklch(0.88 0.01 140)">{{ saveLine }}</div>
+</div>
+</sc-if>
+<div style="display:flex;flex-direction:column;gap:9px">
+<sc-for list="{{ menuItems }}" as="it" hint-placeholder-count="3">
+<button onClick="{{ it.onPick }}" style="{{ it.style }}" style-hover="background:oklch(0.26 0.015 152);border-color:oklch(0.60 0.10 148)">
+<span style="display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;border:1px solid oklch(0.38 0.02 150);font-size:11px;color:oklch(0.64 0.012 145);flex:none">{{ it.n }}</span>
+<span style="display:flex;flex-direction:column;gap:2px;text-align:left">
+<span style="font-size:14px;font-weight:600">{{ it.label }}</span>
+<span style="font-size:11px;color:oklch(0.58 0.012 145)">{{ it.sub }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<div style="font-size:11px;color:oklch(0.50 0.012 145)">Number keys work everywhere · Enter confirms</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPos }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:680px">
+<div>
+<div style="font-size:15px;font-weight:700;margin-bottom:4px">Character creation · choose position</div>
+<div style="font-size:12px;color:oklch(0.60 0.012 145)">Your archetype decides which match scenarios the director can draw.</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:9px">
+<sc-for list="{{ positions }}" as="p" hint-placeholder-count="5">
+<button onClick="{{ p.onPick }}" style="display:flex;align-items:center;gap:13px;width:100%;background:oklch(0.20 0.011 152);border:1px solid oklch(0.29 0.013 150);padding:13px 15px;transition:background 120ms,border-color 120ms" style-hover="background:oklch(0.26 0.015 152);border-color:oklch(0.60 0.10 148)">
+<span style="display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;border:1px solid oklch(0.38 0.02 150);font-size:11px;color:oklch(0.64 0.012 145);flex:none">{{ p.n }}</span>
+<span style="font-size:13px;font-weight:700;color:oklch(0.78 0.15 148);width:30px;flex:none;text-align:left">{{ p.code }}</span>
+<span style="display:flex;flex-direction:column;gap:2px;text-align:left">
+<span style="font-size:14px;font-weight:600">{{ p.name }}</span>
+<span style="font-size:11.5px;color:oklch(0.60 0.012 145)">{{ p.desc }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+<button onClick="{{ onMenu }}" style="align-self:flex-start;font-size:12px;color:oklch(0.60 0.012 145);border-bottom:1px solid oklch(0.32 0.014 150)" style-hover="color:oklch(0.88 0.01 140)">← back to main menu</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isStats }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:18px;max-width:640px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px">
+<span style="font-size:15px;font-weight:700">Attributes &amp; skills</span>
+<span style="font-size:12px;color:oklch(0.60 0.012 145)">{{ draftPos }}</span>
+<span style="flex:1 1 20px"></span>
+<span style="font-size:13px;font-weight:600;color:oklch(0.80 0.15 78)">{{ poolLine }}</span>
+</div>
+<div style="font-size:11.5px;color:oklch(0.58 0.012 145)">Diminishing returns: the Nth point in a stat costs N. Untrained skills (0) roll at +1 difficulty.</div>
+<div>
+<div style="font-size:10.5px;letter-spacing:0.14em;color:oklch(0.62 0.012 145);margin-bottom:4px">ATTRIBUTES · BASE 1</div>
+<sc-for list="{{ draftAttrs }}" as="r" hint-placeholder-count="4">
+<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid oklch(0.235 0.012 150)">
+<span style="width:96px;font-size:13px;flex:none">{{ r.label }}</span>
+<span style="letter-spacing:2px;font-size:14px;flex:none"><span style="color:oklch(0.78 0.15 148)">{{ r.on }}</span><span style="color:oklch(0.34 0.012 150)">{{ r.off }}</span></span>
+<span style="font-size:11.5px;color:oklch(0.58 0.012 145)">{{ r.cost }}</span>
+<span style="flex:1"></span>
+<button onClick="{{ r.onDec }}" style="{{ r.decStyle }}">−</button>
+<button onClick="{{ r.onInc }}" style="{{ r.incStyle }}">+</button>
+</div>
+</sc-for>
+</div>
+<div>
+<div style="font-size:10.5px;letter-spacing:0.14em;color:oklch(0.62 0.012 145);margin-bottom:4px">SKILLS · BASE 0</div>
+<sc-for list="{{ draftSkills }}" as="r" hint-placeholder-count="5">
+<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid oklch(0.235 0.012 150)">
+<span style="width:96px;font-size:13px;flex:none">{{ r.label }}</span>
+<span style="letter-spacing:2px;font-size:14px;flex:none"><span style="color:oklch(0.78 0.15 148)">{{ r.on }}</span><span style="color:oklch(0.34 0.012 150)">{{ r.off }}</span></span>
+<span style="font-size:11.5px;color:oklch(0.58 0.012 145)">{{ r.cost }}</span>
+<span style="flex:1"></span>
+<button onClick="{{ r.onDec }}" style="{{ r.decStyle }}">−</button>
+<button onClick="{{ r.onInc }}" style="{{ r.incStyle }}">+</button>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<button onClick="{{ onStart }}" style="background:oklch(0.78 0.15 148);color:oklch(0.17 0.02 150);font-size:13.5px;font-weight:700;padding:12px 20px;letter-spacing:0.04em" style-hover="background:oklch(0.86 0.14 148)">SIGN CONTRACT &amp; START →</button>
+<button onClick="{{ onReset }}" style="font-size:12px;color:oklch(0.60 0.012 145);border:1px solid oklch(0.30 0.014 150);padding:11px 14px" style-hover="color:oklch(0.90 0.01 140);border-color:oklch(0.45 0.02 150)">reset points</button>
+<button onClick="{{ onPosBack }}" style="font-size:12px;color:oklch(0.60 0.012 145)" style-hover="color:oklch(0.90 0.01 140)">← change position</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHub }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start">
+<div style="flex:1 1 380px;min-width:290px;display:flex;flex-direction:column;gap:18px">
+<div>
+<div style="font-size:15px;font-weight:700;margin-bottom:3px">{{ hub.heading }}</div>
+<div style="font-size:12px;color:oklch(0.60 0.012 145)">{{ hub.sub }}</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:9px">
+<sc-for list="{{ hubItems }}" as="it" hint-placeholder-count="4">
+<button onClick="{{ it.onPick }}" style="{{ it.style }}" style-hover="background:oklch(0.26 0.015 152);border-color:oklch(0.60 0.10 148)">
+<span style="display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;border:1px solid oklch(0.38 0.02 150);font-size:11px;color:oklch(0.64 0.012 145);flex:none">{{ it.n }}</span>
+<span style="display:flex;flex-direction:column;gap:2px;text-align:left">
+<span style="font-size:14px;font-weight:600">{{ it.label }}</span>
+<span style="font-size:11px;color:oklch(0.58 0.012 145)">{{ it.sub }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+<div style="flex:1 1 260px;min-width:250px;display:flex;flex-direction:column;gap:14px">
+<div style="border:1px solid oklch(0.28 0.013 150);background:oklch(0.185 0.011 152);padding:14px">
+<div style="font-size:10.5px;letter-spacing:0.14em;color:oklch(0.62 0.012 145);margin-bottom:10px">CAMPAIGN</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 10px">
+<sc-for list="{{ hubStats }}" as="s" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:3px">
+<span style="font-size:10px;letter-spacing:0.1em;color:oklch(0.56 0.012 145)">{{ s.label }}</span>
+<span style="{{ s.style }}">{{ s.value }}</span>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:6px;margin-top:14px">
+<sc-for list="{{ fixtures }}" as="f" hint-placeholder-count="5">
+<span style="{{ f.style }}">{{ f.label }}</span>
+</sc-for>
+</div>
+</div>
+<div style="border:1px solid oklch(0.28 0.013 150);background:oklch(0.185 0.011 152);padding:14px">
+<div style="font-size:10.5px;letter-spacing:0.14em;color:oklch(0.62 0.012 145);margin-bottom:10px">SQUAD SHEET</div>
+<sc-for list="{{ sheet }}" as="r" hint-placeholder-count="9">
+<div style="display:flex;align-items:center;gap:8px;padding:3px 0">
+<span style="width:88px;font-size:11.5px;color:oklch(0.68 0.012 145);flex:none">{{ r.label }}</span>
+<span style="letter-spacing:2px;font-size:13px"><span style="color:oklch(0.78 0.15 148)">{{ r.on }}</span><span style="color:oklch(0.32 0.012 150)">{{ r.off }}</span></span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTrain }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:16px;max-width:640px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px">
+<span style="font-size:15px;font-weight:700">Training ground</span>
+<span style="flex:1 1 20px"></span>
+<span style="font-size:13px;font-weight:600;color:oklch(0.80 0.15 78)">{{ trainXp }}</span>
+</div>
+<div style="font-size:11.5px;color:oklch(0.58 0.012 145)">XP cost scales per rank: attributes 200 × target level, skills 100 × target level.</div>
+<sc-for list="{{ trainRows }}" as="r" hint-placeholder-count="9">
+<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid oklch(0.235 0.012 150)">
+<span style="width:96px;font-size:13px;flex:none">{{ r.label }}</span>
+<span style="letter-spacing:2px;font-size:14px;flex:none"><span style="color:oklch(0.78 0.15 148)">{{ r.on }}</span><span style="color:oklch(0.34 0.012 150)">{{ r.off }}</span></span>
+<span style="flex:1"></span>
+<button onClick="{{ r.onUp }}" style="{{ r.style }}">{{ r.cost }}</button>
+</div>
+</sc-for>
+<div style="font-size:12px;color:oklch(0.66 0.012 145);min-height:18px">{{ trainMsg }}</div>
+<button onClick="{{ onHub }}" style="align-self:flex-start;font-size:12px;color:oklch(0.60 0.012 145);border:1px solid oklch(0.30 0.014 150);padding:10px 14px" style-hover="color:oklch(0.90 0.01 140);border-color:oklch(0.45 0.02 150)">← league hub</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMatch }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start">
+<div style="flex:1 1 440px;min-width:290px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:oklch(0.19 0.011 152);border:1px solid oklch(0.28 0.013 150);padding:11px 14px">
+<span style="font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;color:oklch(0.80 0.15 78)">{{ m.clock }}</span>
+<span style="font-size:21px;font-weight:700;font-variant-numeric:tabular-nums">{{ m.score }}</span>
+<div style="display:flex;flex-direction:column;gap:1px">
+<span style="font-size:9.5px;letter-spacing:0.12em;color:oklch(0.56 0.012 145)">RATING</span>
+<span style="font-size:14px;font-weight:600;font-variant-numeric:tabular-nums">{{ m.rating }}</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:1px">
+<span style="font-size:9.5px;letter-spacing:0.12em;color:oklch(0.56 0.012 145)">MOMENTUM</span>
+<span style="{{ m.momStyle }}">{{ m.momentum }}</span>
+</div>
+<span style="flex:1"></span>
+<button onClick="{{ m.onSpeed }}" style="font-size:10.5px;letter-spacing:0.1em;color:oklch(0.66 0.012 145);border:1px solid oklch(0.30 0.014 150);padding:6px 9px" style-hover="color:oklch(0.92 0.01 140);border-color:oklch(0.50 0.02 150)">SPEED · {{ m.speed }}</button>
+</div>
+
+<sc-if value="{{ hasOpp }}" hint-placeholder-val="{{ false }}">
+<div style="border:1px solid oklch(0.44 0.07 80);background:oklch(0.195 0.013 130);padding:16px;animation:rfIn 180ms ease-out">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px">
+<span style="font-size:10px;letter-spacing:0.14em;background:oklch(0.80 0.15 78);color:oklch(0.19 0.03 80);padding:3px 7px;font-weight:700">{{ opp.badge }}</span>
+<span style="font-size:15px;font-weight:700">{{ opp.title }}</span>
+</div>
+<sc-if value="{{ opp.hasLead }}" hint-placeholder-val="{{ false }}">
+<div style="font-size:11.5px;letter-spacing:0.06em;color:oklch(0.80 0.15 78);margin-bottom:5px">⚡ MATCH LEAD-UP · {{ opp.leadTitle }}</div>
+<div style="font-size:13px;line-height:1.6;color:oklch(0.84 0.012 140);margin-bottom:10px;text-wrap:pretty">{{ opp.leadText }}</div>
+</sc-if>
+<div style="font-size:14px;line-height:1.6;margin-bottom:16px;text-wrap:pretty">{{ opp.desc }}</div>
+<div style="font-size:10px;letter-spacing:0.14em;color:oklch(0.58 0.012 145);margin-bottom:8px">CHOOSE YOUR ACTION</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{ oppActions }}" as="a" hint-placeholder-count="4">
+<button onClick="{{ a.onPick }}" style="{{ a.style }}" style-hover="background:oklch(0.27 0.016 152);border-color:oklch(0.62 0.11 148)">
+<span style="display:inline-flex;align-items:center;justify-content:center;min-width:21px;height:21px;border:1px solid oklch(0.40 0.02 150);font-size:11px;color:oklch(0.66 0.012 145);flex:none">{{ a.n }}</span>
+<span style="display:flex;flex-direction:column;gap:3px;text-align:left">
+<span style="{{ a.textStyle }}">{{ a.text }}</span>
+<span style="font-size:11px;color:oklch(0.62 0.012 145)">{{ a.meta }}</span>
+</span>
+</button>
+</sc-for>
+<sc-for list="{{ lockedActions }}" as="l" hint-placeholder-count="0">
+<div style="display:flex;align-items:center;gap:10px;border:1px dashed oklch(0.30 0.014 150);padding:10px 13px;font-size:11.5px;color:oklch(0.50 0.012 145)">🔒 {{ l.text }}</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ hasRes }}" hint-placeholder-val="{{ false }}">
+<div style="{{ res.cardStyle }}">
+<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:11px">
+<span style="{{ res.badgeStyle }}">{{ res.label }}</span>
+<span style="font-size:11.5px;color:oklch(0.62 0.012 145)">{{ res.minuteLabel }}</span>
+</div>
+<div style="{{ res.msgStyle }}">{{ res.msg }}</div>
+<sc-if value="{{ res.showDice }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-direction:column;gap:7px;margin-top:13px;padding-top:12px;border-top:1px solid oklch(0.30 0.014 150)">
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span style="font-size:10px;letter-spacing:0.1em;color:oklch(0.58 0.012 145);width:56px;flex:none">YOU</span>
+<sc-for list="{{ res.playerDice }}" as="d" hint-placeholder-count="5">
+<span style="{{ d.style }}">{{ d.v }}</span>
+</sc-for>
+<span style="font-size:11.5px;color:oklch(0.66 0.012 145)">{{ res.playerLine }}</span>
+</div>
+<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+<span style="font-size:10px;letter-spacing:0.1em;color:oklch(0.58 0.012 145);width:56px;flex:none">OPPONENT</span>
+<sc-for list="{{ res.npcDice }}" as="d" hint-placeholder-count="3">
+<span style="{{ d.style }}">{{ d.v }}</span>
+</sc-for>
+<span style="font-size:11.5px;color:oklch(0.66 0.012 145)">{{ res.npcLine }}</span>
+</div>
+<div style="font-size:11.5px;color:oklch(0.70 0.012 145)">{{ res.netLine }}</div>
+</div>
+</sc-if>
+<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid oklch(0.30 0.014 150)">
+<span style="font-size:12px;color:oklch(0.74 0.012 145)">{{ res.ratingLine }}</span>
+<span style="font-size:12px;color:oklch(0.74 0.012 145)">{{ res.scoreLine }}</span>
+<span style="flex:1 1 10px"></span>
+<button onClick="{{ res.onContinue }}" style="background:oklch(0.78 0.15 148);color:oklch(0.17 0.02 150);font-size:12.5px;font-weight:700;padding:10px 16px" style-hover="background:oklch(0.86 0.14 148)">{{ res.continueLabel }}</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ waiting }}" hint-placeholder-val="{{ false }}">
+<div style="border:1px dashed oklch(0.30 0.014 150);padding:16px;font-size:12.5px;color:oklch(0.58 0.012 145)">The match is flowing. Next decision incoming<span style="animation:rfBlink 1s steps(1) infinite">…</span></div>
+</sc-if>
+</div>
+
+<div style="flex:1 1 270px;min-width:250px;border:1px solid oklch(0.28 0.013 150);background:oklch(0.175 0.011 152)">
+<div style="font-size:10px;letter-spacing:0.14em;color:oklch(0.60 0.012 145);padding:11px 13px;border-bottom:1px solid oklch(0.26 0.013 150)">LIVE FEED</div>
+<div ref="{{ feedRef }}" style="height:min(56vh,520px);overflow-y:auto;overflow-x:hidden;padding:11px 13px;display:flex;flex-direction:column;gap:6px">
+<sc-for list="{{ feed }}" as="l" hint-placeholder-count="6">
+<div style="display:flex;gap:9px;animation:rfIn 150ms ease-out">
+<span style="font-size:11px;color:oklch(0.48 0.012 145);width:30px;flex:none;font-variant-numeric:tabular-nums">{{ l.min }}</span>
+<span style="{{ l.style }}">{{ l.text }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isFull }}" hint-placeholder-val="{{ false }}">
+<div style="max-width:560px;display:flex;flex-direction:column;gap:16px">
+<div style="border:1px solid oklch(0.40 0.06 148);background:oklch(0.195 0.014 150);padding:18px">
+<div style="font-size:10.5px;letter-spacing:0.14em;color:oklch(0.62 0.012 145);margin-bottom:10px">FULL TIME</div>
+<div style="font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px">{{ ft.score }}</div>
+<div style="{{ ft.resultStyle }}">{{ ft.result }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:18px;margin-top:16px;padding-top:14px;border-top:1px solid oklch(0.30 0.014 150)">
+<div style="display:flex;flex-direction:column;gap:3px">
+<span style="font-size:10px;letter-spacing:0.1em;color:oklch(0.56 0.012 145)">MATCH RATING</span>
+<span style="font-size:16px;font-weight:600">{{ ft.rating }}</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:3px">
+<span style="font-size:10px;letter-spacing:0.1em;color:oklch(0.56 0.012 145)">XP EARNED</span>
+<span style="font-size:16px;font-weight:600;color:oklch(0.80 0.15 78)">{{ ft.xp }}</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:3px">
+<span style="font-size:10px;letter-spacing:0.1em;color:oklch(0.56 0.012 145)">LEAGUE POINTS</span>
+<span style="font-size:16px;font-weight:600">{{ ft.points }}</span>
+</div>
+</div>
+</div>
+<sc-for list="{{ ft.unlocks }}" as="u" hint-placeholder-count="0">
+<div style="border:1px solid oklch(0.55 0.13 78);background:oklch(0.22 0.03 80);padding:12px 14px">
+<div style="font-size:12.5px;font-weight:700;color:oklch(0.86 0.15 82)">🏆 ACHIEVEMENT UNLOCKED · {{ u.name }}</div>
+<div style="font-size:11.5px;color:oklch(0.78 0.02 100);margin-top:3px">{{ u.desc }}</div>
+</div>
+</sc-for>
+<button onClick="{{ onHub }}" style="align-self:flex-start;background:oklch(0.78 0.15 148);color:oklch(0.17 0.02 150);font-size:13px;font-weight:700;padding:11px 18px" style-hover="background:oklch(0.86 0.14 148)">CONTINUE →</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isEnd }}" hint-placeholder-val="{{ false }}">
+<div style="max-width:580px;display:flex;flex-direction:column;gap:16px">
+<div style="{{ end.cardStyle }}">
+<div style="{{ end.titleStyle }}">{{ end.title }}</div>
+<div style="font-size:13.5px;line-height:1.65;color:oklch(0.86 0.012 140);margin-top:8px;text-wrap:pretty">{{ end.body }}</div>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;padding-top:14px;border-top:1px solid oklch(0.30 0.014 150)">
+<sc-for list="{{ end.stats }}" as="s" hint-placeholder-count="4">
+<div style="display:flex;flex-direction:column;gap:3px">
+<span style="font-size:10px;letter-spacing:0.1em;color:oklch(0.56 0.012 145)">{{ s.label }}</span>
+<span style="font-size:15px;font-weight:600">{{ s.value }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;gap:10px;flex-wrap:wrap">
+<button onClick="{{ onNewRun }}" style="background:oklch(0.78 0.15 148);color:oklch(0.17 0.02 150);font-size:13px;font-weight:700;padding:11px 18px" style-hover="background:oklch(0.86 0.14 148)">NEW CAMPAIGN</button>
+<button onClick="{{ onMenu }}" style="font-size:12.5px;color:oklch(0.66 0.012 145);border:1px solid oklch(0.30 0.014 150);padding:11px 16px" style-hover="color:oklch(0.92 0.01 140);border-color:oklch(0.48 0.02 150)">main menu</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTrophy }}" hint-placeholder-val="{{ false }}">
+<div style="max-width:640px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px">
+<span style="font-size:15px;font-weight:700">🏆 Trophy room</span>
+<span style="flex:1 1 20px"></span>
+<span style="font-size:12px;color:oklch(0.80 0.15 78)">{{ trophyLine }}</span>
+</div>
+<div style="font-size:11.5px;color:oklch(0.58 0.012 145)">{{ careerStats }}</div>
+<div style="display:flex;flex-direction:column;gap:9px">
+<sc-for list="{{ achRows }}" as="a" hint-placeholder-count="4">
+<div style="{{ a.style }}">
+<div style="display:flex;align-items:baseline;gap:9px;flex-wrap:wrap">
+<span style="{{ a.tagStyle }}">{{ a.tag }}</span>
+<span style="font-size:13px;font-weight:600">{{ a.name }}</span>
+<span style="flex:1 1 10px"></span>
+<span style="font-size:11.5px;color:oklch(0.80 0.15 78)">{{ a.pts }}</span>
+</div>
+<div style="font-size:11.5px;color:oklch(0.62 0.012 145);margin-top:4px">{{ a.desc }}</div>
+</div>
+</sc-for>
+</div>
+<button onClick="{{ onBack }}" style="align-self:flex-start;font-size:12px;color:oklch(0.60 0.012 145);border:1px solid oklch(0.30 0.014 150);padding:10px 14px" style-hover="color:oklch(0.90 0.01 140);border-color:oklch(0.45 0.02 150)">← back</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+<div style="max-width:600px;display:flex;flex-direction:column;gap:14px">
+<span style="font-size:15px;font-weight:700">⚙ Settings</span>
+<div style="display:flex;flex-direction:column;gap:9px">
+<sc-for list="{{ setRows }}" as="s" hint-placeholder-count="3">
+<button onClick="{{ s.onPick }}" style="display:flex;align-items:center;gap:13px;width:100%;background:oklch(0.20 0.011 152);border:1px solid oklch(0.29 0.013 150);padding:13px 15px;text-align:left" style-hover="background:oklch(0.26 0.015 152);border-color:oklch(0.60 0.10 148)">
+<span style="display:flex;flex-direction:column;gap:3px">
+<span style="font-size:13.5px;font-weight:600">{{ s.label }}</span>
+<span style="font-size:11px;color:oklch(0.58 0.012 145)">{{ s.hint }}</span>
+</span>
+<span style="flex:1"></span>
+<span style="{{ s.valueStyle }}">{{ s.value }}</span>
+</button>
+</sc-for>
+</div>
+<button onClick="{{ onBack }}" style="align-self:flex-start;font-size:12px;color:oklch(0.60 0.012 145);border:1px solid oklch(0.30 0.014 150);padding:10px 14px" style-hover="color:oklch(0.90 0.01 140);border-color:oklch(0.45 0.02 150)">← back</button>
+</div>
+</sc-if>
+
+<sc-if value="{{ err }}" hint-placeholder-val="{{ false }}">
+<div style="margin-top:20px;border:1px solid oklch(0.55 0.16 25);padding:12px;font-size:12px;color:oklch(0.72 0.16 25)">{{ err }}</div>
+</sc-if>
+</div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;matchSpeed&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Slow&quot;,&quot;Normal&quot;,&quot;Fast&quot;,&quot;Instant&quot;],&quot;default&quot;:&quot;Normal&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Gameplay&quot;},&quot;diceDetail&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;off&quot;,&quot;short&quot;,&quot;full&quot;],&quot;default&quot;:&quot;short&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Gameplay&quot;},&quot;creationPoints&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:12,&quot;min&quot;:6,&quot;max&quot;:24,&quot;step&quot;:1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Gameplay&quot;},&quot;crtGlow&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Presentation&quot;}}">
+class Component extends DCLogic {
+  state = {
+    ready: false, err: null, screen: 'menu', back: 'menu',
+    meta: { unlocked: [], runs: 0, seasonsWon: 0, matchesPlayed: 0 },
+    run: null, draft: null, match: null, result: null, ft: null, end: null,
+    settings: { speed: 'Normal', dice: 'short' }, trainMsg: '', confirm: false
+  };
+
+  ATTR = [['strength', 'Strength'], ['agility', 'Agility'], ['vision', 'Vision'], ['composure', 'Composure']];
+  SKILL = [['shooting', 'Shooting'], ['dribbling', 'Dribbling'], ['passing', 'Passing'], ['tackling', 'Tackling'], ['positioning', 'Positioning']];
+  POS = [
+    { key: 'Striker', code: 'ST', name: 'Striker', desc: 'Goalscoring spearhead. Strength, Shooting & Positioning.' },
+    { key: 'Winger', code: 'WG', name: 'Winger', desc: 'Dynamic wide attacker. Agility, Dribbling & Passing.' },
+    { key: 'Midfielder', code: 'MF', name: 'Midfielder', desc: 'Engine room orchestrator. Vision, Passing & Composure.' },
+    { key: 'Defender', code: 'DF', name: 'Defender', desc: 'Backline guardian. Strength, Tackling & Positioning.' },
+    { key: 'Goalkeeper', code: 'GK', name: 'Goalkeeper', desc: 'Last line of defense. Agility, Composure, Tackling & Positioning.' }
+  ];
+  ACH = [
+    { id: 'div3_promotion', name: 'Promotion to Division 3', desc: 'Earn promotion by reaching 10+ points in a single campaign.', pts: 3, secret: false },
+    { id: 'first_win', name: 'First Blood', desc: 'Win your first competitive league fixture.', pts: 1, secret: false },
+    { id: 'masterclass', name: 'Pitch Masterclass', desc: 'Finish a match with a match rating of 9.0 or higher.', pts: 2, secret: false },
+    { id: 'clean_sheet', name: 'Fortress Wall', desc: 'Win a match without conceding a single goal (clean sheet).', pts: 2, secret: true }
+  ];
+  SPEED = { Slow: 1000, Normal: 500, Fast: 150, Instant: 15 };
+  SPEED_ORDER = ['Slow', 'Normal', 'Fast', 'Instant'];
+  DICE_ORDER = ['off', 'short', 'full'];
+  TIERS = {
+    CS: { label: 'CRITICAL SUCCESS', impact: 1.5, mom: 1, ok: true, tone: 'good' },
+    SS: { label: 'SOLID SUCCESS', impact: 1.0, mom: 0, ok: true, tone: 'good' },
+    MS: { label: 'ALMOST FAILED · BARELY SUCCEEDED', impact: 0.5, mom: 0, ok: true, tone: 'warn' },
+    MF: { label: 'MINOR FAILURE', impact: -0.5, mom: 0, ok: false, tone: 'warn' },
+    SF: { label: 'CLEAR FAILURE', impact: -1.0, mom: 0, ok: false, tone: 'bad' },
+    CF: { label: 'CRITICAL BLUNDER', impact: -1.5, mom: -1, ok: false, tone: 'bad' }
+  };
+  MOM_LINE = {
+    CS: '⚡ [MOMENTUM HIGH] Riding the high from your last brilliant play, your team surges forward with confidence!',
+    SS: '👟 [IN POSSESSION] Building on solid play from your previous move, your team dictates the pace.',
+    MS: '⚠️ [UNDER PRESSURE] Scrambling under heavy duress following the last contested touch...',
+    MF: '🔄 [RECOVERY DUEL] Attempting to regain initiative after an incomplete sequence...',
+    SF: '🛡️ [ON BACKFOOT] Under serious pressure after the opponent intercepted the previous play...',
+    CF: '🔥 [DANGER ZONE] Desperation sets in after a costly blunder as the opponent presses their advantage!'
+  };
+  BTN = 'display:flex;align-items:center;gap:13px;width:100%;background:oklch(0.20 0.011 152);border:1px solid oklch(0.29 0.013 150);padding:13px 15px;transition:background 120ms,border-color 120ms';
+  feedRef = React.createRef();
+  fk = 0;
+
+  componentDidMount() {
+    const meta = this.load('roguefoot.meta.v1') || this.state.meta;
+    const run = this.load('roguefoot.run.v1');
+    const saved = this.load('roguefoot.settings.v1');
+    const settings = saved || { speed: this.props.matchSpeed || 'Normal', dice: this.props.diceDetail || 'short' };
+    this.setState({ meta, run, settings });
+    this.waitData(0);
+    this.onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Enter' && this.enterFn) { e.preventDefault(); this.enterFn(); return; }
+      const n = parseInt(e.key, 10);
+      if (n >= 1 && n <= 9 && this.keys && this.keys[n - 1]) { e.preventDefault(); this.keys[n - 1](); }
+    };
+    window.addEventListener('keydown', this.onKey);
+    window.__rogueFoot = this;
+    this.onVis = () => {
+      if (document.visibilityState === 'hidden') clearInterval(this.clock);
+      else if (this.state.screen === 'match' && this.state.match && this.state.match.active && !this.state.match.opp && !this.state.result) this.runClock();
+    };
+    document.addEventListener('visibilitychange', this.onVis);
+  }
+
+  componentWillUnmount() {
+    clearInterval(this.clock);
+    window.removeEventListener('keydown', this.onKey);
+  }
+
+  componentDidUpdate() {
+    const el = this.feedRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }
+
+  waitData(tries) {
+    const d = window.ROGUEFOOT_DATA;
+    if (d && d.SCENARIOS) { this.SC = d.SCENARIOS; this.CM = d.COMMENTARY; this.setState({ ready: true }); return; }
+    if (tries > 60) { this.setState({ err: 'scenarios.js could not be loaded — the scenario database is missing.' }); return; }
+    setTimeout(() => this.waitData(tries + 1), 60);
+  }
+
+  load(k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  store(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+  drop(k) { try { localStorage.removeItem(k); } catch (e) { } }
+  pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  r1(v) { return Math.round(v * 10) / 10; }
+  dots(v) { return { on: '●'.repeat(v), off: '○'.repeat(5 - v) }; }
+  avg(list) { return list.length ? list.reduce((a, b) => a + b, 0) / list.length : 0; }
+  bonus(meta) { return this.ACH.filter(a => meta.unlocked.includes(a.id)).reduce((s, a) => s + a.pts, 0); }
+  posOf(key) { return this.POS.find(p => p.key === key) || this.POS[0]; }
+  tierOf(eff) { return eff >= 3 ? 'CS' : eff >= 2 ? 'SS' : eff >= 1 ? 'MS' : eff <= -3 ? 'CF' : eff <= -2 ? 'SF' : 'MF'; }
+  roll(n) { const out = []; for (let i = 0; i < n; i++) out.push(1 + Math.floor(Math.random() * 10)); return out; }
+  go(screen) { this.setState({ screen, confirm: false }); }
+
+  // ---------- character creation ----------
+  newDraft() {
+    const pool = (this.props.creationPoints || 12) + this.bonus(this.state.meta);
+    const attributes = { strength: 1, agility: 1, vision: 1, composure: 1 };
+    const skills = { shooting: 0, dribbling: 0, passing: 0, tackling: 0, positioning: 0 };
+    this.setState({ draft: { position: null, attributes, skills, pool, left: pool }, screen: 'pos' });
+  }
+  costNext(val, base) { return val >= 5 ? Infinity : val - base + 1; }
+  bump(kind, key, dir) {
+    const d = { ...this.state.draft };
+    const base = kind === 'attributes' ? 1 : 0;
+    const bag = { ...d[kind] };
+    const val = bag[key];
+    if (dir > 0) {
+      const c = this.costNext(val, base);
+      if (val >= 5 || c > d.left) return;
+      bag[key] = val + 1; d.left -= c;
+    } else {
+      if (val <= base) return;
+      const refund = this.costNext(val - 1, base);
+      bag[key] = val - 1; d.left += refund;
+    }
+    d[kind] = bag;
+    this.setState({ draft: d });
+  }
+  finalize() {
+    const d = this.state.draft;
+    if (!d.position) return;
+    const run = {
+      position: d.position,
+      attributes: { ...d.attributes },
+      skills: { ...d.skills },
+      experience: { current_xp: 0, career_total_xp: 0 },
+      season: { current_match_day: 0, team_points: 0, team_wins: 0, team_draws: 0, team_losses: 0, player_ratings_history: [], results: [] }
+    };
+    const meta = { ...this.state.meta, runs: this.state.meta.runs + 1 };
+    this.store('roguefoot.meta.v1', meta);
+    this.store('roguefoot.run.v1', run);
+    this.setState({ run, meta, draft: null, end: null }, () => this.gotoHub());
+  }
+
+  // ---------- hub / season gates ----------
+  gotoHub() {
+    const run = this.state.run;
+    if (!run) { this.go('menu'); return; }
+    const s = run.season;
+    const played = s.current_match_day;
+    const avg = this.avg(s.player_ratings_history);
+    if (played > 0 && avg < 5) return this.finishSeason('fired', avg);
+    if (played >= 5) return this.finishSeason(s.team_points >= 10 ? 'promoted' : 'missed', avg);
+    this.setState({ screen: 'hub', result: null, ft: null, match: null });
+  }
+  finishSeason(kind, avg) {
+    const run = this.state.run, s = run.season;
+    const meta = { ...this.state.meta, unlocked: [...this.state.meta.unlocked] };
+    if (kind === 'promoted') {
+      meta.seasonsWon = meta.seasonsWon + 1;
+      if (!meta.unlocked.includes('div3_promotion')) meta.unlocked.push('div3_promotion');
+    }
+    this.store('roguefoot.meta.v1', meta);
+    this.drop('roguefoot.run.v1');
+    const body = kind === 'promoted'
+      ? 'Your performances dragged the squad over the line. Division 3 football next season — and the bonus creation points are yours to keep.'
+      : kind === 'fired'
+        ? 'Your average match rating fell below the board\'s minimum of 5.0. The club has terminated your contract mid-campaign.'
+        : 'The campaign is over and the club fell short of the promotion places. The board keeps you on, but the run ends here.';
+    this.setState({
+      meta, run: null, screen: 'end',
+      end: {
+        kind, title: kind === 'promoted' ? '🏆 PROMOTED TO DIVISION 3' : kind === 'fired' ? '💀 CONTRACT TERMINATED' : '❌ PROMOTION MISSED', body,
+        stats: [
+          { label: 'POINTS', value: s.team_points + ' / 10' },
+          { label: 'RECORD', value: s.team_wins + 'W ' + s.team_draws + 'D ' + s.team_losses + 'L' },
+          { label: 'AVG RATING', value: this.r1(avg).toFixed(1) },
+          { label: 'MATCHES', value: s.current_match_day + ' / 5' }
+        ]
+      }
+    });
+  }
+
+  // ---------- training ----------
+  upgrade(kind, key, label) {
+    const run = { ...this.state.run };
+    const bag = { ...run[kind] };
+    const val = bag[key];
+    if (val >= 5) return this.setState({ trainMsg: label + ' is already at the maximum cap (5).' });
+    const cost = (kind === 'attributes' ? 200 : 100) * (val + 1);
+    if (run.experience.current_xp < cost) return this.setState({ trainMsg: 'Not enough XP — ' + label + ' +1 costs ' + cost + ' XP.' });
+    bag[key] = val + 1;
+    run[kind] = bag;
+    run.experience = { ...run.experience, current_xp: run.experience.current_xp - cost };
+    this.store('roguefoot.run.v1', run);
+    this.setState({ run, trainMsg: '✅ ' + label + ' raised to ' + (val + 1) + ' for ' + cost + ' XP.' });
+  }
+
+  // ---------- match ----------
+  triggerMinutes(count, max) {
+    const pool = [];
+    for (let i = 1; i < max; i++) pool.push(i);
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[pool[i], pool[j]] = [pool[j], pool[i]]; }
+    return pool.slice(0, count).sort((a, b) => a - b);
+  }
+  pad(m) { return String(m).padStart(2, '0') + "'"; }
+  line(min, text, kind) { return { k: ++this.fk, min, text, kind }; }
+
+  kickoff() {
+    const run = this.state.run;
+    const match = {
+      minute: 0, us: 0, them: 0, rating: 6, momentum: 0, lastTier: null, chain: 0, active: true,
+      triggers: this.triggerMinutes(5, 90), opp: null,
+      feed: [this.line("00'", 'KICKOFF — match ' + (run.season.current_match_day + 1) + ' of 5 is underway.', 'event')]
+    };
+    this.setState({ screen: 'match', match, result: null, ft: null }, () => this.runClock());
+  }
+  runClock() {
+    clearInterval(this.clock);
+    this.clock = setInterval(() => this.tick(), this.SPEED[this.state.settings.speed] || 500);
+  }
+  tick() {
+    const m = { ...this.state.match };
+    if (!m || !m.active || m.opp || this.state.result) return;
+    m.minute += 1;
+    m.feed = [...m.feed, this.line(this.pad(m.minute), this.pick(this.CM), 'clock')].slice(-70);
+    if (m.triggers.includes(m.minute)) {
+      m.triggers = m.triggers.filter(x => x !== m.minute);
+      m.opp = this.spawn(m);
+      clearInterval(this.clock);
+      this.setState({ match: m });
+      return;
+    }
+    if (m.minute >= 90) {
+      m.active = false;
+      clearInterval(this.clock);
+      m.feed = [...m.feed, this.line("90'", 'FULL TIME.', 'event')];
+      this.setState({ match: m }, () => this.fullTime(m));
+      return;
+    }
+    this.setState({ match: m });
+  }
+  spawn(m) {
+    const run = this.state.run;
+    const fits = this.SC.filter(o => {
+      const posOk = !o.allowed_positions || o.allowed_positions.length === 0 || o.allowed_positions.includes(run.position);
+      const skillOk = o.min_shooting == null || run.skills.shooting >= o.min_shooting;
+      return posOk && skillOk;
+    });
+    const src = (fits.length ? fits : this.SC);
+    const opp = JSON.parse(JSON.stringify(this.pick(src)));
+    opp.is_chain_step = false;
+    return this.applyLeadup(opp);
+  }
+  applyLeadup(opp) {
+    if (!opp.leadups || !opp.leadups.length) return opp;
+    const lu = this.pick(opp.leadups);
+    (lu.action_adjustments || []).forEach(adj => {
+      const a = opp.actions[adj.action_index];
+      if (!a) return;
+      a.player_dice_modifier += adj.player_dice_delta;
+      a.npc_pool_modifier += adj.npc_dice_delta;
+      a.player_target_number_modifier += adj.target_number_delta;
+      a.outcome_tier_shift += adj.tier_shift_delta;
+      a.situational_modifier_tag = adj.reason_tag;
+    });
+    opp.simulated_leadup = lu;
+    return opp;
+  }
+  actionMath(a) {
+    const run = this.state.run, m = this.state.match;
+    const av = run.attributes[a.attribute.toLowerCase()] || 0;
+    const sv = run.skills[a.skill.toLowerCase()] || 0;
+    const pool = Math.max(1, av + sv + a.player_dice_modifier + (m ? m.momentum : 0));
+    const npc = Math.max(1, m.opp.baseline_npc_pool + a.npc_pool_modifier);
+    const tn = this.clamp(8 + a.player_target_number_modifier + (sv === 0 ? 1 : 0), 2, 10);
+    return { av, sv, pool, npc, tn };
+  }
+  choose(idx) {
+    const m = this.state.match;
+    if (!m || !m.opp || this.state.result) return;
+    const a = m.opp.actions[idx];
+    const { av, sv, pool, npc, tn } = this.actionMath(a);
+    const pr = this.roll(pool), nr = this.roll(npc);
+    const ps = pr.filter(v => v >= tn).length, ns = nr.filter(v => v >= 8).length;
+    const net = ps - ns, eff = net + a.outcome_tier_shift;
+    const key = this.tierOf(eff), tier = this.TIERS[key];
+    const old = m.rating;
+    const rating = this.clamp(old + tier.impact, 1, 10);
+    let us = m.us, them = m.them, goal = 0;
+    if (eff >= 2) { us += 1; goal = 1; } else if (eff <= -2) { them += 1; goal = -1; }
+    const msg = tier.ok
+      ? (key === 'CS' ? (a.critical_success_msg || a.success_msg) : key === 'MS' ? (a.minor_success_msg || a.success_msg) : a.success_msg)
+      : (key === 'CF' ? (a.critical_fail_msg || a.fail_msg) : key === 'MF' ? (a.minor_fail_msg || a.fail_msg) : a.fail_msg);
+    const next = tier.ok ? (key === 'CS' ? (a.critical_next_step || a.next_step) : a.next_step) : null;
+    this.setState({
+      match: { ...m, us, them, rating, momentum: tier.mom, lastTier: key, opp: null },
+      result: { key, tier, msg, goal, old, rating, us, them, minute: m.minute, next, pr, nr, ps, ns, net, eff, pool, npc, tn, av, sv, action: a }
+    });
+  }
+  advance() {
+    const r = this.state.result;
+    const m = { ...this.state.match };
+    const kindOf = r.tier.tone === 'good' ? 'good' : r.tier.tone === 'bad' ? 'bad' : 'event';
+    const feed = [...m.feed, this.line(this.pad(r.minute), r.tier.label + ' — ' + r.msg, kindOf)];
+    if (r.goal === 1) feed.push(this.line(this.pad(r.minute), 'GOAL! Your team leads the move — ' + r.us + '–' + r.them + '.', 'goal'));
+    if (r.goal === -1) feed.push(this.line(this.pad(r.minute), 'CONCEDED! Opponent scores — ' + r.us + '–' + r.them + '.', 'bad'));
+    m.feed = feed.slice(-70);
+    if (r.next) {
+      const opp = JSON.parse(JSON.stringify(r.next));
+      m.chain = (m.chain || 0) + 1;
+      opp.is_chain_step = true;
+      opp.chain_step_index = m.chain;
+      m.opp = this.applyLeadup(opp);
+      this.setState({ match: m, result: null });
+      return;
+    }
+    m.chain = 0;
+    if (m.minute >= 90) {
+      m.active = false;
+      m.feed = [...m.feed, this.line("90'", 'FULL TIME.', 'event')];
+      this.setState({ match: m, result: null }, () => this.fullTime(m));
+      return;
+    }
+    this.setState({ match: m, result: null }, () => this.runClock());
+  }
+  fullTime(m) {
+    clearInterval(this.clock);
+    const run = { ...this.state.run };
+    const rating = this.r1(m.rating);
+    const xp = 50 + Math.round(this.clamp(m.rating, 1, 10) * 10);
+    run.experience = { current_xp: run.experience.current_xp + xp, career_total_xp: run.experience.career_total_xp + xp };
+    const s = { ...run.season };
+    let res, points;
+    if (m.us > m.them) { s.team_wins += 1; s.team_points += 3; res = 'W'; points = 3; }
+    else if (m.us === m.them) { s.team_draws += 1; s.team_points += 1; res = 'D'; points = 1; }
+    else { s.team_losses += 1; res = 'L'; points = 0; }
+    s.player_ratings_history = [...s.player_ratings_history, rating];
+    s.results = [...(s.results || []), { r: res, rating, us: m.us, them: m.them }];
+    s.current_match_day += 1;
+    run.season = s;
+    const meta = { ...this.state.meta, matchesPlayed: this.state.meta.matchesPlayed + 1, unlocked: [...this.state.meta.unlocked] };
+    const unlocks = [];
+    const unlock = (id) => { if (!meta.unlocked.includes(id)) { meta.unlocked.push(id); unlocks.push(this.ACH.find(a => a.id === id)); } };
+    if (res === 'W') { unlock('first_win'); if (m.them === 0) unlock('clean_sheet'); }
+    if (rating >= 9) unlock('masterclass');
+    this.store('roguefoot.meta.v1', meta);
+    this.store('roguefoot.run.v1', run);
+    this.setState({
+      run, meta, screen: 'full', result: null,
+      ft: {
+        score: m.us + ' – ' + m.them, res, rating: rating.toFixed(1), xp: '+' + xp, points: '+' + points, unlocks,
+        result: res === 'W' ? '🏆 VICTORY — all three points secured.' : res === 'D' ? '⚖ DRAW — a point shared.' : '❌ DEFEAT — nothing to show for it.'
+      }
+    });
+  }
+
+  cycleSpeed() {
+    const i = this.SPEED_ORDER.indexOf(this.state.settings.speed);
+    const speed = this.SPEED_ORDER[(i + 1) % 4];
+    const settings = { ...this.state.settings, speed };
+    this.store('roguefoot.settings.v1', settings);
+    this.setState({ settings }, () => { if (this.state.screen === 'match' && this.state.match && this.state.match.active && !this.state.match.opp && !this.state.result) this.runClock(); });
+  }
+  cycleDice() {
+    const i = this.DICE_ORDER.indexOf(this.state.settings.dice);
+    const settings = { ...this.state.settings, dice: this.DICE_ORDER[(i + 1) % 3] };
+    this.store('roguefoot.settings.v1', settings);
+    this.setState({ settings });
+  }
+  resetAll() {
+    this.drop('roguefoot.run.v1'); this.drop('roguefoot.meta.v1');
+    this.setState({ meta: { unlocked: [], runs: 0, seasonsWon: 0, matchesPlayed: 0 }, run: null, confirm: false, screen: 'menu' });
+  }
+
+  renderVals() {
+    const S = this.state, dice = S.settings.dice;
+    const meta = S.meta, run = S.run;
+    this.keys = []; this.enterFn = null;
+    const K = (fn) => { this.keys.push(fn); return this.keys.length; };
+    const unlockedCount = this.ACH.filter(a => meta.unlocked.includes(a.id)).length;
+    const v = {
+      ready: S.ready, err: S.err, crt: this.props.crtGlow !== false, feedRef: this.feedRef,
+      isMenu: S.screen === 'menu', isPos: S.screen === 'pos', isStats: S.screen === 'stats',
+      isHub: S.screen === 'hub', isTrain: S.screen === 'train', isMatch: S.screen === 'match',
+      isFull: S.screen === 'full', isEnd: S.screen === 'end', isTrophy: S.screen === 'trophy', isSettings: S.screen === 'settings',
+      draftPos: '', poolLine: '', trainXp: '', trophyLine: '', careerStats: '', saveLine: '', hasSave: false,
+      careerLine: meta.runs + ' runs · ' + meta.seasonsWon + ' promotions · ' + unlockedCount + '/4 achievements · +' + this.bonus(meta) + ' bonus pts',
+      onMenu: () => this.go('menu'),
+      onHub: () => this.gotoHub(),
+      onBack: () => this.go(S.back),
+      onNewRun: () => this.newDraft(),
+      trainMsg: S.trainMsg
+    };
+
+    if (S.screen === 'menu') {
+      const items = [];
+      if (run) {
+        const s = run.season;
+        v.hasSave = true;
+        v.saveLine = this.posOf(run.position).name + ' · match ' + (s.current_match_day + 1) + '/5 · ' + s.team_points + ' pts · avg ' + (s.player_ratings_history.length ? this.r1(this.avg(s.player_ratings_history)).toFixed(1) : '—');
+        items.push({ label: 'Continue campaign', sub: v.saveLine, onPick: () => this.gotoHub() });
+      } else {
+        v.hasSave = false; v.saveLine = '';
+      }
+      items.push({ label: run ? 'Start new campaign' : 'New campaign', sub: 'Draft a footballer · ' + ((this.props.creationPoints || 12) + this.bonus(meta)) + ' creation points', onPick: () => this.newDraft() });
+      items.push({ label: 'Trophy room', sub: unlockedCount + ' of 4 achievements unlocked', onPick: () => this.setState({ back: 'menu', screen: 'trophy' }) });
+      items.push({ label: 'Settings', sub: 'Speed ' + S.settings.speed + ' · dice ' + dice, onPick: () => this.setState({ back: 'menu', screen: 'settings' }) });
+      v.menuItems = items.map(it => ({ ...it, n: K(it.onPick), style: this.BTN }));
+      this.enterFn = items[0].onPick;
+    }
+
+    if (S.screen === 'pos') {
+      v.positions = this.POS.map(p => {
+        const onPick = () => this.setState({ draft: { ...S.draft, position: p.key }, screen: 'stats' });
+        return { ...p, onPick, n: K(onPick) };
+      });
+    }
+
+    if (S.screen === 'stats' && S.draft) {
+      const d = S.draft;
+      const row = (kind, key, label, base) => {
+        const val = d[kind][key];
+        const c = this.costNext(val, base);
+        const canInc = val < 5 && c <= d.left;
+        const canDec = val > base;
+        const st = (on) => 'width:30px;height:28px;border:1px solid ' + (on ? 'oklch(0.50 0.06 148)' : 'oklch(0.26 0.012 150)') + ';color:' + (on ? 'oklch(0.90 0.02 145)' : 'oklch(0.36 0.012 150)') + ';font-size:15px;line-height:1;flex:none;cursor:' + (on ? 'pointer' : 'default');
+        return {
+          label, ...this.dots(val),
+          cost: val >= 5 ? 'MAX' : '+1 = ' + c + ' pt' + (c > 1 ? 's' : ''),
+          onInc: () => canInc && this.bump(kind, key, 1),
+          onDec: () => canDec && this.bump(kind, key, -1),
+          incStyle: st(canInc), decStyle: st(canDec)
+        };
+      };
+      v.draftAttrs = this.ATTR.map(([k, l]) => row('attributes', k, l, 1));
+      v.draftSkills = this.SKILL.map(([k, l]) => row('skills', k, l, 0));
+      v.draftPos = this.posOf(d.position).name;
+      v.poolLine = d.left + ' / ' + d.pool + ' points left';
+      v.onStart = () => this.finalize();
+      v.onReset = () => this.setState({ draft: { ...d, attributes: { strength: 1, agility: 1, vision: 1, composure: 1 }, skills: { shooting: 0, dribbling: 0, passing: 0, tackling: 0, positioning: 0 }, left: d.pool } });
+      v.onPosBack = () => this.go('pos');
+      this.enterFn = v.onStart;
+    }
+
+    if (S.screen === 'hub' && run) {
+      const s = run.season;
+      const played = s.current_match_day;
+      const avgR = s.player_ratings_history.length ? this.r1(this.avg(s.player_ratings_history)).toFixed(1) : '—';
+      v.hub = {
+        heading: 'League hub · match ' + (played + 1) + ' of 5',
+        sub: this.posOf(run.position).name + ' · reach 10 points to win promotion, keep your average above 5.0 to keep the job.'
+      };
+      const items = [
+        { label: 'Play match ' + (played + 1), sub: '90 minutes · 5 decision points', onPick: () => this.kickoff() },
+        { label: 'Training ground', sub: run.experience.current_xp + ' XP available', onPick: () => this.setState({ screen: 'train', trainMsg: '' }) },
+        { label: 'Trophy room', sub: unlockedCount + ' of 4 achievements unlocked', onPick: () => this.setState({ back: 'hub', screen: 'trophy' }) },
+        { label: 'Settings', sub: 'Speed ' + S.settings.speed + ' · dice ' + dice, onPick: () => this.setState({ back: 'hub', screen: 'settings' }) },
+        { label: 'Save & return to main menu', sub: 'Progress is saved automatically', onPick: () => this.go('menu') }
+      ];
+      v.hubItems = items.map(it => ({ ...it, n: K(it.onPick), style: this.BTN }));
+      this.enterFn = items[0].onPick;
+      const big = 'font-size:16px;font-weight:600;font-variant-numeric:tabular-nums';
+      v.hubStats = [
+        { label: 'POINTS', value: s.team_points + ' / 10', style: big + ';color:oklch(0.78 0.15 148)' },
+        { label: 'RECORD', value: s.team_wins + 'W ' + s.team_draws + 'D ' + s.team_losses + 'L', style: big },
+        { label: 'AVG RATING', value: avgR, style: big + (played > 0 && this.avg(s.player_ratings_history) < 5.6 ? ';color:oklch(0.66 0.18 25)' : '') },
+        { label: 'XP', value: String(run.experience.current_xp), style: big + ';color:oklch(0.80 0.15 78)' }
+      ];
+      const res = s.results || [];
+      v.fixtures = [0, 1, 2, 3, 4].map(i => {
+        const r = res[i];
+        const base = 'display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;font-size:11px;font-weight:700;border:1px solid ';
+        if (!r) return { label: '·', style: base + 'oklch(0.28 0.013 150);color:oklch(0.40 0.012 150)' };
+        if (r.r === 'W') return { label: 'W', style: base + 'oklch(0.55 0.12 148);color:oklch(0.82 0.15 148)' };
+        if (r.r === 'D') return { label: 'D', style: base + 'oklch(0.50 0.10 80);color:oklch(0.82 0.15 80)' };
+        return { label: 'L', style: base + 'oklch(0.48 0.14 25);color:oklch(0.72 0.17 25)' };
+      });
+      v.sheet = [...this.ATTR.map(([k, l]) => ({ label: l, ...this.dots(run.attributes[k]) })), ...this.SKILL.map(([k, l]) => ({ label: l, ...this.dots(run.skills[k]) }))];
+    }
+
+    if (S.screen === 'train' && run) {
+      const xp = run.experience.current_xp;
+      const mk = (kind, k, l, baseCost) => {
+        const val = run[kind][k];
+        const cost = baseCost * (val + 1);
+        const can = val < 5 && xp >= cost;
+        return {
+          label: l, ...this.dots(val),
+          cost: val >= 5 ? 'MAX' : '+1 · ' + cost + ' XP',
+          onUp: () => this.upgrade(kind, k, l),
+          style: 'font-size:11.5px;padding:8px 12px;border:1px solid ' + (can ? 'oklch(0.52 0.08 148)' : 'oklch(0.27 0.012 150)') + ';color:' + (can ? 'oklch(0.86 0.10 148)' : 'oklch(0.45 0.012 150)')
+        };
+      };
+      v.trainRows = [...this.ATTR.map(([k, l]) => mk('attributes', k, l, 200)), ...this.SKILL.map(([k, l]) => mk('skills', k, l, 100))];
+      v.trainXp = xp + ' XP available';
+      this.enterFn = () => this.gotoHub();
+    }
+
+    if (S.screen === 'match' && S.match) {
+      const m = S.match;
+      v.m = {
+        clock: this.pad(m.minute), score: m.us + ' – ' + m.them, rating: this.r1(m.rating).toFixed(1),
+        speed: S.settings.speed, onSpeed: () => this.cycleSpeed(),
+        momentum: m.momentum > 0 ? '+1 die' : m.momentum < 0 ? '−1 die' : 'level',
+        momStyle: 'font-size:14px;font-weight:600;color:' + (m.momentum > 0 ? 'oklch(0.78 0.15 148)' : m.momentum < 0 ? 'oklch(0.66 0.18 25)' : 'oklch(0.62 0.012 145)')
+      };
+      const styleFor = { clock: 'font-size:12px;line-height:1.5;color:oklch(0.52 0.012 145)', event: 'font-size:12.5px;line-height:1.5;color:oklch(0.88 0.01 140)', good: 'font-size:12.5px;line-height:1.5;color:oklch(0.78 0.15 148)', bad: 'font-size:12.5px;line-height:1.5;color:oklch(0.70 0.16 25)', goal: 'font-size:12.5px;line-height:1.5;font-weight:700;color:oklch(0.82 0.15 78)' };
+      v.feed = m.feed.map(l => ({ min: l.min, text: l.text, style: styleFor[l.kind] || styleFor.event }));
+      v.hasOpp = !!m.opp && !S.result;
+      v.hasRes = !!S.result;
+      v.waiting = !m.opp && !S.result && m.active;
+      v.lockedActions = [];
+      v.oppActions = [];
+      if (m.opp) {
+        const o = m.opp;
+        const perception = run.attributes.vision + run.skills.positioning;
+        const lead = o.simulated_leadup;
+        v.opp = {
+          badge: o.is_chain_step ? 'CHAINED SEQUENCE · STEP ' + o.chain_step_index : 'MINUTE ' + m.minute + ' · OPPORTUNITY',
+          title: o.title,
+          hasLead: !!lead || !!o.context_preamble || !!m.lastTier,
+          leadTitle: lead ? lead.title : o.context_preamble ? 'SEQUENCE' : 'MOMENTUM',
+          leadText: lead ? lead.narrative : o.context_preamble ? o.context_preamble : (this.MOM_LINE[m.lastTier] || ''),
+          desc: o.description
+        };
+        o.actions.forEach((a, i) => {
+          const unlocked = !a.is_hidden || perception >= a.min_perception;
+          if (!unlocked) {
+            v.lockedActions.push({ text: 'Hidden tactical action — requires Vision + Positioning ≥ ' + a.min_perception + ' (you have ' + perception + ')' });
+            return;
+          }
+          const math = this.actionMath(a);
+          let meta2 = a.attribute + ' ' + math.av + ' + ' + a.skill + ' ' + math.sv;
+          if (dice === 'short') meta2 += ' · ' + math.pool + 'd vs ' + math.npc + 'd · TN ' + math.tn + '+';
+          if (dice === 'full') {
+            meta2 += ' · ' + math.pool + 'd vs ' + math.npc + 'd · TN ' + math.tn + '+';
+            if (a.outcome_tier_shift) meta2 += ' · tier shift ' + (a.outcome_tier_shift > 0 ? '+' : '') + a.outcome_tier_shift;
+            if (m.momentum) meta2 += ' · momentum ' + (m.momentum > 0 ? '+1' : '−1');
+            if (math.sv === 0) meta2 += ' · untrained +1 diff';
+            if (a.situational_modifier_tag) meta2 += ' · ' + a.situational_modifier_tag;
+          }
+          const onPick = () => this.choose(i);
+          v.oppActions.push({
+            n: K(onPick), onPick,
+            text: (a.tactical_tag ? a.tactical_tag + ' ' : '') + a.text,
+            textStyle: 'font-size:13.5px;font-weight:600;color:' + (a.tactical_tag ? 'oklch(0.80 0.15 78)' : 'oklch(0.93 0.008 140)'),
+            meta: meta2,
+            style: this.BTN
+          });
+        });
+      }
+      if (S.result) {
+        const r = S.result;
+        const tone = r.tier.tone;
+        const accent = tone === 'good' ? 'oklch(0.78 0.15 148)' : tone === 'bad' ? 'oklch(0.70 0.17 25)' : 'oklch(0.80 0.15 78)';
+        const chip = (val, hit, mine) => ({
+          v: val,
+          style: 'display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;border:1px solid ' + (hit ? (mine ? 'oklch(0.60 0.13 148)' : 'oklch(0.55 0.15 25)') : 'oklch(0.28 0.013 150)') + ';color:' + (hit ? (mine ? 'oklch(0.82 0.15 148)' : 'oklch(0.74 0.17 25)') : 'oklch(0.45 0.012 150)') + ';background:' + (hit ? (mine ? 'oklch(0.24 0.04 148)' : 'oklch(0.24 0.05 25)') : 'transparent')
+        });
+        v.res = {
+          label: r.tier.label,
+          msg: r.msg,
+          showDice: dice !== 'off',
+          playerDice: r.pr.map(x => chip(x, x >= r.tn, true)),
+          npcDice: r.nr.map(x => chip(x, x >= 8, false)),
+          playerLine: r.ps + ' success' + (r.ps === 1 ? '' : 'es') + ' · ' + r.pool + 'd at TN ' + r.tn + '+',
+          npcLine: r.ns + ' success' + (r.ns === 1 ? '' : 'es') + ' · ' + r.npc + 'd at TN 8+',
+          netLine: 'Net ' + (r.net > 0 ? '+' + r.net : r.net) + (r.action.outcome_tier_shift ? ' · tier shift ' + (r.action.outcome_tier_shift > 0 ? '+' : '') + r.action.outcome_tier_shift + ' → effective ' + (r.eff > 0 ? '+' + r.eff : r.eff) : '') + ' → ' + r.tier.label,
+          ratingLine: 'Rating ' + this.r1(r.old).toFixed(1) + ' → ' + this.r1(r.rating).toFixed(1) + ' (' + (r.tier.impact > 0 ? '+' : '') + r.tier.impact.toFixed(1) + ')',
+          scoreLine: 'Score ' + r.us + ' – ' + r.them,
+          continueLabel: r.next ? 'NEXT PHASE →' : 'RESUME MATCH →',
+          onContinue: () => this.advance(),
+          minuteLabel: 'minute ' + r.minute,
+          cardStyle: 'border:1px solid ' + accent + ';background:oklch(0.195 0.012 150);padding:16px;animation:rfIn 180ms ease-out',
+          badgeStyle: 'font-size:10px;letter-spacing:0.12em;font-weight:700;padding:3px 7px;background:' + accent + ';color:oklch(0.18 0.02 150)',
+          msgStyle: 'font-size:14px;line-height:1.6;font-weight:600;text-wrap:pretty;color:' + accent
+        };
+        this.enterFn = v.res.onContinue;
+      }
+    }
+
+    if (S.screen === 'full' && S.ft) {
+      const f = S.ft;
+      v.ft = {
+        ...f,
+        resultStyle: 'font-size:14px;font-weight:600;color:' + (f.res === 'W' ? 'oklch(0.78 0.15 148)' : f.res === 'D' ? 'oklch(0.80 0.15 78)' : 'oklch(0.70 0.17 25)'),
+        unlocks: f.unlocks || []
+      };
+      this.enterFn = () => this.gotoHub();
+    }
+
+    if (S.screen === 'end' && S.end) {
+      const e = S.end;
+      const accent = e.kind === 'promoted' ? 'oklch(0.78 0.15 148)' : e.kind === 'fired' ? 'oklch(0.70 0.17 25)' : 'oklch(0.80 0.15 78)';
+      v.end = {
+        ...e,
+        cardStyle: 'border:1px solid ' + accent + ';background:oklch(0.195 0.013 150);padding:18px',
+        titleStyle: 'font-size:19px;font-weight:700;color:' + accent
+      };
+      this.enterFn = () => this.newDraft();
+    }
+
+    if (S.screen === 'trophy') {
+      v.trophyLine = unlockedCount + ' / 4 unlocked · +' + this.bonus(meta) + ' bonus creation points';
+      v.careerStats = meta.runs + ' runs started · ' + meta.seasonsWon + ' promotions · ' + meta.matchesPlayed + ' matches played';
+      v.achRows = this.ACH.map(a => {
+        const on = meta.unlocked.includes(a.id);
+        const hidden = !on && a.secret;
+        return {
+          name: hidden ? '???' : a.name,
+          desc: hidden ? 'Conditions for this achievement remain shrouded in mystery...' : a.desc,
+          pts: on ? '+' + a.pts + ' pts active' : '+' + a.pts + ' pts',
+          tag: on ? 'UNLOCKED' : hidden ? 'SECRET' : 'LOCKED',
+          tagStyle: 'font-size:9.5px;letter-spacing:0.12em;font-weight:700;padding:2px 6px;border:1px solid ' + (on ? 'oklch(0.55 0.12 148);color:oklch(0.82 0.15 148)' : hidden ? 'oklch(0.45 0.10 320);color:oklch(0.72 0.13 320)' : 'oklch(0.32 0.014 150);color:oklch(0.52 0.012 145)'),
+          style: 'border:1px solid ' + (on ? 'oklch(0.42 0.08 148)' : 'oklch(0.27 0.013 150)') + ';background:oklch(0.19 0.011 152);padding:12px 14px'
+        };
+      });
+      this.enterFn = () => this.go(S.back);
+    }
+
+    if (S.screen === 'settings') {
+      const rows = [
+        { label: 'Match simulation speed', hint: 'Slow 1.0s · Normal 500ms · Fast 150ms · Instant 15ms per minute', value: S.settings.speed, onPick: () => this.cycleSpeed() },
+        { label: 'Dice breakdown', hint: 'off = pure narrative · short = pools and TN · full = every modifier', value: dice, onPick: () => this.cycleDice() },
+        { label: S.confirm ? 'Click again to wipe career data' : 'Reset career data', hint: 'Deletes the saved run, achievements and career record', value: S.confirm ? 'CONFIRM' : 'reset', onPick: () => S.confirm ? this.resetAll() : this.setState({ confirm: true }) }
+      ];
+      v.setRows = rows.map(r => ({ ...r, valueStyle: 'font-size:12px;font-weight:600;color:' + (r.value === 'CONFIRM' ? 'oklch(0.70 0.17 25)' : 'oklch(0.80 0.15 78)') }));
+      this.enterFn = () => this.go(S.back);
+    }
+
+    return v;
+  }
+}
+
+</script>
+</body>
+</html>

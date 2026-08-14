@@ -1,0 +1,660 @@
+/* Tokens do handoff (design_handoff_roguefoot_web/README.md · Design Tokens). */
+:root {
+  --bg: oklch(0.155 0.01 152);
+  --surface: oklch(0.185 0.011 152);
+  --surface-raised: oklch(0.2 0.011 152);
+  --surface-hover: oklch(0.26 0.015 152);
+  --border: oklch(0.28 0.013 150);
+  --border-strong: oklch(0.38 0.02 150);
+  --border-subtle: oklch(0.235 0.012 150);
+  --text: oklch(0.93 0.008 140);
+  --text-dim: oklch(0.62 0.012 145);
+  --text-faint: oklch(0.52 0.012 145);
+  --green: oklch(0.78 0.15 148);
+  --green-hover: oklch(0.86 0.14 148);
+  --amber: oklch(0.8 0.15 78);
+  --danger: oklch(0.7 0.17 25);
+  --secret: oklch(0.72 0.13 320);
+  --secret-border: oklch(0.45 0.1 320);
+  --dot-empty: oklch(0.34 0.012 150);
+  --on-accent: oklch(0.17 0.02 150);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+@keyframes rfIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rfBlink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0.12;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-thumb {
+  background: oklch(0.33 0.014 150);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ------------------------------------------------------------ estrutura */
+
+.rf-page {
+  min-height: 100vh;
+  padding: clamp(14px, 2.6vw, 32px) clamp(14px, 3vw, 32px) 48px;
+}
+
+.rf-shell {
+  max-width: 1060px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.rf-crt {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  mix-blend-mode: screen;
+}
+
+.rf-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 18px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 22px;
+}
+
+.rf-logo {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.rf-tagline {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--text-dim);
+}
+
+.rf-career {
+  font-size: 11px;
+  color: oklch(0.56 0.012 145);
+}
+
+.rf-spacer {
+  flex: 1 1 40px;
+}
+
+.rf-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.rf-in {
+  animation: rfIn 180ms ease-out;
+}
+
+.rf-cursor {
+  animation: rfBlink 1.1s steps(1) infinite;
+  color: var(--green);
+}
+
+/* -------------------------------------------------------------- títulos */
+
+.rf-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rf-sub {
+  font-size: 12px;
+  color: oklch(0.6 0.012 145);
+}
+
+.rf-label {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+}
+
+.rf-note {
+  font-size: 11.5px;
+  color: oklch(0.58 0.012 145);
+}
+
+.rf-hint {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* -------------------------------------------------- botão de lista (padrão) */
+
+.rf-btn {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  background: var(--surface-raised);
+  border: 1px solid oklch(0.29 0.013 150);
+  padding: 13px 15px;
+  text-align: left;
+  transition:
+    background 120ms,
+    border-color 120ms;
+}
+
+.rf-btn:hover {
+  background: var(--surface-hover);
+  border-color: oklch(0.6 0.1 148);
+}
+
+.rf-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  border: 1px solid var(--border-strong);
+  font-size: 11px;
+  color: oklch(0.64 0.012 145);
+  flex: none;
+}
+
+.rf-btn-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rf-btn-sub {
+  font-size: 11px;
+  color: oklch(0.58 0.012 145);
+}
+
+.rf-pos-code {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  width: 30px;
+  flex: none;
+}
+
+/* -------------------------------------------------------------- botões CTA */
+
+.rf-primary {
+  background: var(--green);
+  color: var(--on-accent);
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 12px 20px;
+  letter-spacing: 0.04em;
+}
+
+.rf-primary:hover {
+  background: var(--green-hover);
+}
+
+.rf-primary.rf-sm {
+  font-size: 12.5px;
+  padding: 10px 16px;
+  letter-spacing: 0;
+}
+
+.rf-outline {
+  font-size: 12px;
+  color: oklch(0.6 0.012 145);
+  border: 1px solid oklch(0.3 0.014 150);
+  padding: 11px 14px;
+}
+
+.rf-outline:hover {
+  color: oklch(0.9 0.01 140);
+  border-color: oklch(0.45 0.02 150);
+}
+
+.rf-text-btn {
+  font-size: 12px;
+  color: oklch(0.6 0.012 145);
+}
+
+.rf-text-btn:hover {
+  color: oklch(0.9 0.01 140);
+}
+
+.rf-back-link {
+  align-self: flex-start;
+  font-size: 12px;
+  color: oklch(0.6 0.012 145);
+  border-bottom: 1px solid oklch(0.32 0.014 150);
+}
+
+.rf-back-link:hover {
+  color: oklch(0.88 0.01 140);
+}
+
+/* --------------------------------------------------------------- cartões */
+
+.rf-card {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  padding: 14px;
+}
+
+.rf-save-card {
+  border: 1px solid oklch(0.4 0.06 148);
+  background: oklch(0.2 0.016 150);
+  padding: 13px 15px;
+}
+
+.rf-metric-label {
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  color: oklch(0.56 0.012 145);
+}
+
+.rf-metric-value {
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------ linhas de atributo */
+
+.rf-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.rf-stat-name {
+  width: 96px;
+  font-size: 13px;
+  flex: none;
+}
+
+.rf-dots {
+  letter-spacing: 2px;
+  font-size: 14px;
+  flex: none;
+}
+
+.rf-dots-on {
+  color: var(--green);
+}
+
+.rf-dots-off {
+  color: var(--dot-empty);
+}
+
+.rf-step {
+  width: 30px;
+  height: 28px;
+  border: 1px solid oklch(0.5 0.06 148);
+  color: oklch(0.9 0.02 145);
+  font-size: 15px;
+  line-height: 1;
+  flex: none;
+}
+
+.rf-step:disabled {
+  border-color: oklch(0.26 0.012 150);
+  color: oklch(0.36 0.012 150);
+  cursor: default;
+}
+
+.rf-train-btn {
+  font-size: 11.5px;
+  padding: 8px 12px;
+  border: 1px solid oklch(0.52 0.08 148);
+  color: oklch(0.86 0.1 148);
+}
+
+.rf-train-btn:disabled {
+  border-color: oklch(0.27 0.012 150);
+  color: oklch(0.45 0.012 150);
+  cursor: default;
+}
+
+/* ---------------------------------------------------------------- partida */
+
+.rf-scoreboard {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: oklch(0.19 0.011 152);
+  border: 1px solid var(--border);
+  padding: 11px 14px;
+}
+
+.rf-clock {
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--amber);
+}
+
+.rf-score {
+  font-size: 21px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-mini-label {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  color: oklch(0.56 0.012 145);
+}
+
+.rf-mini-value {
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-speed-btn {
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: oklch(0.66 0.012 145);
+  border: 1px solid oklch(0.3 0.014 150);
+  padding: 6px 9px;
+}
+
+.rf-speed-btn:hover {
+  color: oklch(0.92 0.01 140);
+  border-color: oklch(0.5 0.02 150);
+}
+
+.rf-opp-card {
+  border: 1px solid oklch(0.44 0.07 80);
+  background: oklch(0.195 0.013 130);
+  padding: 16px;
+}
+
+.rf-opp-badge {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  background: var(--amber);
+  color: oklch(0.19 0.03 80);
+  padding: 3px 7px;
+  font-weight: 700;
+}
+
+.rf-lead-title {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: var(--amber);
+}
+
+.rf-lead-text {
+  font-size: 13px;
+  line-height: 1.6;
+  color: oklch(0.84 0.012 140);
+  text-wrap: pretty;
+}
+
+.rf-opp-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.rf-action-meta {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
+.rf-locked {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px dashed oklch(0.3 0.014 150);
+  padding: 10px 13px;
+  font-size: 11.5px;
+  color: var(--text-faint);
+}
+
+.rf-waiting {
+  border: 1px dashed oklch(0.3 0.014 150);
+  padding: 16px;
+  font-size: 12.5px;
+  color: oklch(0.58 0.012 145);
+}
+
+.rf-die {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border);
+  color: oklch(0.45 0.012 150);
+}
+
+.rf-res-divider {
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid oklch(0.3 0.014 150);
+}
+
+.rf-res-line {
+  font-size: 11.5px;
+  color: oklch(0.66 0.012 145);
+}
+
+/* ------------------------------------------------------------- live feed */
+
+.rf-feed-shell {
+  flex: 1 1 270px;
+  min-width: 250px;
+  border: 1px solid var(--border);
+  background: oklch(0.175 0.011 152);
+}
+
+.rf-feed-header {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: oklch(0.6 0.012 145);
+  padding: 11px 13px;
+  border-bottom: 1px solid oklch(0.26 0.013 150);
+}
+
+.rf-feed {
+  height: min(56vh, 520px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 11px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rf-feed-row {
+  display: flex;
+  gap: 9px;
+  animation: rfIn 150ms ease-out;
+}
+
+.rf-feed-min {
+  font-size: 11px;
+  color: oklch(0.48 0.012 145);
+  width: 30px;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-feed-text {
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.rf-feed-clock {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-faint);
+}
+
+.rf-feed-event {
+  color: oklch(0.88 0.01 140);
+}
+.rf-feed-good {
+  color: var(--green);
+}
+.rf-feed-bad {
+  color: oklch(0.7 0.16 25);
+}
+.rf-feed-goal {
+  color: var(--amber);
+  font-weight: 700;
+}
+
+/* -------------------------------------------------------------- fim de jogo */
+
+.rf-ft-card {
+  border: 1px solid oklch(0.4 0.06 148);
+  background: oklch(0.195 0.014 150);
+  padding: 18px;
+}
+
+.rf-ft-score {
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rf-unlock-card {
+  border: 1px solid oklch(0.55 0.13 78);
+  background: oklch(0.22 0.03 80);
+  padding: 12px 14px;
+}
+
+.rf-unlock-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: oklch(0.86 0.15 82);
+}
+
+.rf-unlock-desc {
+  font-size: 11.5px;
+  color: oklch(0.78 0.02 100);
+  margin-top: 3px;
+}
+
+.rf-divider {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid oklch(0.3 0.014 150);
+}
+
+/* --------------------------------------------------------------- troféus */
+
+.rf-ach-card {
+  border: 1px solid oklch(0.27 0.013 150);
+  background: oklch(0.19 0.011 152);
+  padding: 12px 14px;
+}
+
+.rf-ach-card.rf-on {
+  border-color: oklch(0.42 0.08 148);
+}
+
+.rf-tag {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  padding: 2px 6px;
+  border: 1px solid oklch(0.32 0.014 150);
+  color: var(--text-faint);
+}
+
+.rf-tag.rf-unlocked {
+  border-color: oklch(0.55 0.12 148);
+  color: oklch(0.82 0.15 148);
+}
+
+.rf-tag.rf-secret {
+  border-color: var(--secret-border);
+  color: var(--secret);
+}
+
+/* ------------------------------------------------------------- calendário */
+
+.rf-pip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid var(--border);
+  color: oklch(0.4 0.012 150);
+}
+
+.rf-pip.rf-w {
+  border-color: oklch(0.55 0.12 148);
+  color: oklch(0.82 0.15 148);
+}
+.rf-pip.rf-d {
+  border-color: oklch(0.5 0.1 80);
+  color: oklch(0.82 0.15 80);
+}
+.rf-pip.rf-l {
+  border-color: oklch(0.48 0.14 25);
+  color: oklch(0.72 0.17 25);
+}
