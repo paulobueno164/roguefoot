@@ -1118,7 +1118,7 @@ pub fn opportunity_prompt_system(
             let skill_val = skills.get(action.skill);
 
             let total_player_dice = action.calculate_player_dice_pool(attr_val, skill_val, bonus_dice);
-            let total_npc_dice = (opp.baseline_npc_pool as i8 + action.npc_pool_modifier).max(1) as u8;
+            let total_npc_dice = action.calculate_npc_dice_pool(opp.baseline_npc_pool);
             let player_tn = action.calculate_player_target_number(config.wod_target_number, skill_val);
 
             let tag_str = if let Some(ref tag) = action.tactical_tag {
@@ -1230,7 +1230,7 @@ pub fn input_listener_system(
                         let bonus_dice = match_state.bonus_player_dice_next;
 
                         let player_pool = action.calculate_player_dice_pool(attr_val, skill_val, bonus_dice);
-                        let npc_pool = (active_state.opportunity.baseline_npc_pool as i8 + action.npc_pool_modifier).max(1) as u8;
+                        let npc_pool = action.calculate_npc_dice_pool(active_state.opportunity.baseline_npc_pool);
                         let player_tn = action.calculate_player_target_number(config.wod_target_number, skill_val);
 
                         active_state.chosen_action_index = Some(action_idx);

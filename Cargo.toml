@@ -1,3 +1,9 @@
+[workspace]
+members = [".", "web"]
+# `cargo run` / `cargo test` na raiz continuam falando só do jogo em si.
+# O frontend web é wasm-only: `dx serve --package roguefoot_web`.
+default-members = ["."]
+
 [package]
 name = "football_roguelike"
 version = "0.1.0"
@@ -9,3 +15,10 @@ rand = "0.8"
 colored = "2.1"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+
+# Só para o alvo wasm32 (o frontend em web/). O Bevy arrasta getrandom 0.3 e o
+# rand 0.8 usa getrandom 0.2; nenhum dos dois compila para o browser sem que o
+# backend js seja ligado. O build nativo do jogo de terminal não muda.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { version = "0.2", features = ["js"] }
+getrandom_03 = { package = "getrandom", version = "0.3", features = ["wasm_js"] }

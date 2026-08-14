@@ -45,6 +45,90 @@ pub struct StatUpgradedEvent {
     pub message: String,
 }
 
+/// XP earned for a finished match.
+///
+/// Formula: `BASE_MATCH_XP + round(rating.clamp(1, 10) * 10)`.
+/// Shared by the Bevy progression system and the web frontend.
+pub fn match_xp_reward(config: &GameConfig, final_rating: f32) -> u16 {
+    let rating_bonus = (final_rating.clamp(1.0, 10.0) * 10.0).round() as u16;
+    config.base_match_xp.saturating_add(rating_bonus)
+}
+
+/// Validates and applies a single stat upgrade, spending XP on success.
+///
+/// Pure counterpart of [`stat_upgrade_system`]: same caps, same costs, same
+/// player-facing messages, without needing a Bevy `World`.
+pub fn try_upgrade_stat(
+    target: UpgradeTarget,
+    exp: &mut Experience,
+    attrs: &mut Attributes,
+    skills: &mut Skills,
+    config: &GameConfig,
+) -> StatUpgradedEvent {
+    let (current_val, base_cost, label) = match target {
+        UpgradeTarget::Attribute(attr) => (
+            attrs.get(attr),
+            config.cost_attribute_upgrade,
+            attr.to_string(),
+        ),
+        UpgradeTarget::Skill(skill) => (
+            skills.get(skill),
+            config.cost_skill_upgrade,
+            skill.to_string(),
+        ),
+    };
+    let kind = match target {
+        UpgradeTarget::Attribute(_) => "Attribute",
+        UpgradeTarget::Skill(_) => "Skill",
+    };
+
+    if current_val >= MAX_STAT_CAP {
+        return StatUpgradedEvent {
+            target,
+            success: false,
+            new_level: current_val,
+            remaining_xp: exp.current_xp,
+            message: format!(
+                "{} {} is already at maximum cap ({}/{}).",
+                kind, label, current_val, MAX_STAT_CAP
+            ),
+        };
+    }
+
+    let next_level = current_val + 1;
+    let cost = xp_cost_for_stat(next_level, base_cost);
+
+    if exp.current_xp < cost {
+        return StatUpgradedEvent {
+            target,
+            success: false,
+            new_level: current_val,
+            remaining_xp: exp.current_xp,
+            message: format!(
+                "Not enough XP to upgrade {} to level {} (Requires {} XP, you have {} XP).",
+                label, next_level, cost, exp.current_xp
+            ),
+        };
+    }
+
+    exp.current_xp -= cost;
+    let new_val = match target {
+        UpgradeTarget::Attribute(attr) => attrs.try_increment(attr).unwrap_or(current_val),
+        UpgradeTarget::Skill(skill) => skills.try_increment(skill).unwrap_or(current_val),
+    };
+
+    StatUpgradedEvent {
+        target,
+        success: true,
+        new_level: new_val,
+        remaining_xp: exp.current_xp,
+        message: format!(
+            "Successfully upgraded {} to {}! (Remaining XP: {})",
+            label, new_val, exp.current_xp
+        ),
+    }
+}
+
 /// System that calculates and awards XP to the Player entity upon match completion.
 pub fn xp_awarding_system(
     mut match_events: EventReader<MatchCompletedEvent>,
@@ -53,9 +137,7 @@ pub fn xp_awarding_system(
     mut xp_events: EventWriter<XpAwardedEvent>,
 ) {
     for event in match_events.read() {
-        // Formula: BASE_MATCH_XP + (final_rating * 10)
-        let rating_bonus = (event.final_rating.clamp(1.0, 10.0) * 10.0).round() as u16;
-        let earned_xp = config.base_match_xp.saturating_add(rating_bonus);
+        let earned_xp = match_xp_reward(&config, event.final_rating);
 
         for mut exp in player_query.iter_mut() {
             exp.add_xp(earned_xp);
@@ -76,84 +158,8 @@ pub fn stat_upgrade_system(
 ) {
     for req in upgrade_requests.read() {
         for (mut exp, mut attrs, mut skills) in player_query.iter_mut() {
-            match req.target {
-                UpgradeTarget::Attribute(attr) => {
-                    let current_val = attrs.get(attr);
-
-                    if current_val >= MAX_STAT_CAP {
-                        upgrade_events.send(StatUpgradedEvent {
-                            target: req.target,
-                            success: false,
-                            new_level: current_val,
-                            remaining_xp: exp.current_xp,
-                            message: format!("Attribute {} is already at maximum cap ({}/{}).", attr, current_val, MAX_STAT_CAP),
-                        });
-                        continue;
-                    }
-
-                    let next_level = current_val + 1;
-                    let cost = xp_cost_for_stat(next_level, config.cost_attribute_upgrade);
-
-                    if exp.current_xp < cost {
-                        upgrade_events.send(StatUpgradedEvent {
-                            target: req.target,
-                            success: false,
-                            new_level: current_val,
-                            remaining_xp: exp.current_xp,
-                            message: format!("Not enough XP to upgrade {} to level {} (Requires {} XP, you have {} XP).", attr, next_level, cost, exp.current_xp),
-                        });
-                        continue;
-                    }
-
-                    exp.current_xp -= cost;
-                    let new_val = attrs.try_increment(attr).unwrap_or(current_val);
-                    upgrade_events.send(StatUpgradedEvent {
-                        target: req.target,
-                        success: true,
-                        new_level: new_val,
-                        remaining_xp: exp.current_xp,
-                        message: format!("Successfully upgraded {} to {}! (Remaining XP: {})", attr, new_val, exp.current_xp),
-                    });
-                }
-                UpgradeTarget::Skill(skill) => {
-                    let current_val = skills.get(skill);
-
-                    if current_val >= MAX_STAT_CAP {
-                        upgrade_events.send(StatUpgradedEvent {
-                            target: req.target,
-                            success: false,
-                            new_level: current_val,
-                            remaining_xp: exp.current_xp,
-                            message: format!("Skill {} is already at maximum cap ({}/{}).", skill, current_val, MAX_STAT_CAP),
-                        });
-                        continue;
-                    }
-
-                    let next_level = current_val + 1;
-                    let cost = xp_cost_for_stat(next_level, config.cost_skill_upgrade);
-
-                    if exp.current_xp < cost {
-                        upgrade_events.send(StatUpgradedEvent {
-                            target: req.target,
-                            success: false,
-                            new_level: current_val,
-                            remaining_xp: exp.current_xp,
-                            message: format!("Not enough XP to upgrade {} to level {} (Requires {} XP, you have {} XP).", skill, next_level, cost, exp.current_xp),
-                        });
-                        continue;
-                    }
-
-                    exp.current_xp -= cost;
-                    let new_val = skills.try_increment(skill).unwrap_or(current_val);
-                    upgrade_events.send(StatUpgradedEvent {
-                        target: req.target,
-                        success: true,
-                        new_level: new_val,
-                        remaining_xp: exp.current_xp,
-                        message: format!("Successfully upgraded {} to {}! (Remaining XP: {})", skill, new_val, exp.current_xp),
-                    });
-                }
-            }
+            let outcome = try_upgrade_stat(req.target, &mut exp, &mut attrs, &mut skills, &config);
+            upgrade_events.send(outcome);
         }
     }
 }

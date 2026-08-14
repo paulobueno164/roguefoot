@@ -68,7 +68,7 @@ src/
 - **Chained Sequences**: Specific actions transition immediately into step-2 breakout opportunities upon solid or critical success.
 
 ### 6. Settings, Game Speed & Modifiers
-- **Game Speed**: Configurable simulation clock tick duration (Slow: 500ms, Normal: 250ms, Fast: 100ms, Instant: 15ms).
+- **Game Speed**: Configurable simulation clock tick duration (Slow: 1000ms, Normal: 500ms, Fast: 150ms, Instant: 15ms).
 - **Dice Modifiers Display**: Toggleable configuration (`show_dice_modifiers`) showing or hiding dice numbers, target numbers, outcome tier shifts, and situational reason tags in prompts and resolution banners.
 
 ### 7. Meta-Progression & Achievements
@@ -80,25 +80,37 @@ src/
 
 ## Web Frontend (`web/`)
 
-A playable browser build lives in `web/` (Vite + React + TypeScript). It does not
-touch the Rust game: the terminal version is unchanged and still the source of
-truth for every rule.
+A playable browser build lives in `web/` — **also Rust**. The `roguefoot_web`
+crate compiles this same `football_roguelike` library to
+`wasm32-unknown-unknown` and renders the screens with [Dioxus](https://dioxuslabs.com).
+There is no JavaScript in the project; the only JS is the `wasm-bindgen` glue
+produced at build time.
 
 ```
-tools/extract_scenarios.mjs  # parses build_default_scenarios() → web/src/scenarios.js
-web/src/engine.ts            # rules ported to JS (pure functions + GameEngine)
-web/src/engine.test.ts       # vitest suite mirroring tests/*.rs
-web/src/screens/             # the 10 screens (menu, draft, hub, match, …)
-PROPOSTA_WASM.md             # proposal (not implemented) to replace engine.ts with wasm
+web/Cargo.toml       # crate roguefoot_web (workspace member, wasm-only)
+web/Dioxus.toml      # dx config
+web/assets/styles.css
+web/src/main.rs      # launch, screen routing, match clock
+web/src/engine.rs    # UI state + orchestration — NO rules of its own
+web/src/storage.rs   # localStorage
+web/src/hotkeys.rs   # 1–9 + Enter, single window listener
+web/src/ui/          # Header, ListButton, Dots and the 10 screens
 ```
 
-- **Scenario data is never duplicated by hand.** `web/src/scenarios.js` is
-  generated and gitignored; `npm run gen:scenarios` regenerates it and `dev`,
-  `build` and `test` run it automatically.
-- **Formulas *are* duplicated** while the engine is JS. Changing
-  `resolution.rs`, `outcome_translator.rs`, `data_config.rs`, `progression.rs`,
-  `season.rs` or `achievements.rs` means updating `web/src/engine.ts` and running
-  `npm test` in `web/`. On any divergence, the Rust wins.
+- **No duplicated engine.** Every formula is called straight from the game
+  crate: `roll_dice_pool`, `OutcomeTier::from_net_successes_with_shift`,
+  `apply_resolution_to_match`, `SeasonState::record_match`, `match_xp_reward`,
+  `try_upgrade_stat`, `MetaProfile::{evaluate_match, evaluate_promotion}`,
+  `pick_scenario`, `simulate_precursor_leadup`, `build_default_scenarios`,
+  `momentum_preamble`, `calculate_player_dice_pool` /
+  `calculate_npc_dice_pool` / `calculate_player_target_number`. A rule change in
+  Rust reaches the browser with no mirroring step.
+- The workspace uses `default-members = ["."]`, so `cargo run` / `cargo test` at
+  the root only ever touch the terminal game.
+- `.cargo/config.toml` sets `--cfg getrandom_backend="wasm_js"` for the wasm
+  target; the root `Cargo.toml` pins the matching `getrandom` features under
+  `[target.'cfg(target_arch = "wasm32")'.dependencies]`. Both are required
+  because Bevy pulls getrandom 0.3 while `rand 0.8` pulls 0.2.
 - State persists to `localStorage` under `roguefoot.run.v1` /
   `roguefoot.meta.v1` / `roguefoot.settings.v1`, mirroring `SaveData` and
   `MetaProfile`.
@@ -118,11 +130,11 @@ cargo clippy
 ```
 
 ```bash
-# Web frontend (from web/)
-npm install
-npm run dev     # http://localhost:5173
-npm test        # engine tests
-npm run build   # tsc --noEmit + production build
+# Web frontend (from web/) — needs `cargo install dioxus-cli`
+# and `rustup target add wasm32-unknown-unknown`
+dx serve                    # http://localhost:8080
+dx build --release
+cargo check -p roguefoot_web --target wasm32-unknown-unknown
 ```
 
 ---
@@ -133,4 +145,4 @@ npm run build   # tsc --noEmit + production build
 2. **Preserve Backward Compatibility**: Ensure saved games (`savegame.json` and `meta_profile.json`) deserialize cleanly or handle field defaults.
 3. **Keep Tests Comprehensive**: Every module has unit tests in-file and integration tests under `tests/`. Always update and verify tests when altering formulas, scenarios, or state transitions.
 4. **Update CLAUDE.md**: Keep this reference up-to-date with any additions to data structures, scenarios, or CLI flows.
-5. **Keep the web engine in sync**: any rule change in Rust must be mirrored in `web/src/engine.ts` and its tests until the wasm migration in `PROPOSTA_WASM.md` lands.
+5. **Never put rules in `web/`**: `web/src/engine.rs` is orchestration only (which screen, which minute, what already went to the feed). Any formula belongs in this crate, where `cargo test` covers it and the browser picks it up for free. If a Bevy system holds logic the web needs, extract the body into a free function and leave the system as a three-line caller — the pattern used by `record_match`, `try_upgrade_stat`, `apply_resolution_to_match` and `evaluate_match`.

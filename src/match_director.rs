@@ -88,6 +88,11 @@ impl OpportunityAction {
     pub fn calculate_player_dice_pool(&self, attr_val: u8, skill_val: u8, bonus_dice: i8) -> u8 {
         (attr_val as i8 + skill_val as i8 + self.player_dice_modifier + bonus_dice).max(1) as u8
     }
+
+    /// Computes the opposition dice pool for the action (minimum 1 die).
+    pub fn calculate_npc_dice_pool(&self, baseline_npc_pool: u8) -> u8 {
+        (baseline_npc_pool as i8 + self.npc_pool_modifier).max(1) as u8
+    }
 }
 
 /// Represents situational adjustments made to an action based on the precursor simulation.
@@ -176,29 +181,24 @@ impl Opportunity {
             text.push_str(preamble);
             text.push('\n');
         } else if let Some(tier) = last_outcome {
-            match tier {
-                OutcomeTier::CriticalSuccess => {
-                    text.push_str("⚡ [MOMENTUM HIGH] Riding the high from your last brilliant play, your team surges forward with confidence!\n");
-                }
-                OutcomeTier::SolidSuccess => {
-                    text.push_str("👟 [IN POSSESSION] Building on solid play from your previous move, your team dictates the pace.\n");
-                }
-                OutcomeTier::MinorSuccess => {
-                    text.push_str("⚠️ [UNDER PRESSURE] Scrambling under heavy duress following the last contested touch...\n");
-                }
-                OutcomeTier::MinorFailure => {
-                    text.push_str("🔄 [RECOVERY DUEL] Attempting to regain initiative after an incomplete sequence...\n");
-                }
-                OutcomeTier::SolidFailure => {
-                    text.push_str("🛡️ [ON BACKFOOT] Under serious pressure after the opponent intercepted the previous play...\n");
-                }
-                OutcomeTier::CriticalFailure => {
-                    text.push_str("🔥 [DANGER ZONE] Desperation sets in after a costly blunder as the opponent presses their advantage!\n");
-                }
-            }
+            text.push_str(momentum_preamble(tier));
+            text.push('\n');
         }
         text.push_str(&self.description);
         text
+    }
+}
+
+/// Narrative bridge shown before an opportunity when the previous action set the
+/// tone and there is no lead-up or scripted preamble to show instead.
+pub fn momentum_preamble(tier: OutcomeTier) -> &'static str {
+    match tier {
+        OutcomeTier::CriticalSuccess => "⚡ [MOMENTUM HIGH] Riding the high from your last brilliant play, your team surges forward with confidence!",
+        OutcomeTier::SolidSuccess => "👟 [IN POSSESSION] Building on solid play from your previous move, your team dictates the pace.",
+        OutcomeTier::MinorSuccess => "⚠️ [UNDER PRESSURE] Scrambling under heavy duress following the last contested touch...",
+        OutcomeTier::MinorFailure => "🔄 [RECOVERY DUEL] Attempting to regain initiative after an incomplete sequence...",
+        OutcomeTier::SolidFailure => "🛡️ [ON BACKFOOT] Under serious pressure after the opponent intercepted the previous play...",
+        OutcomeTier::CriticalFailure => "🔥 [DANGER ZONE] Desperation sets in after a costly blunder as the opponent presses their advantage!",
     }
 }
 
@@ -2769,8 +2769,31 @@ pub fn generate_trigger_minutes<R: Rng + ?Sized>(rng: &mut R, count: u8, max_min
     triggers
 }
 
+/// Picks the scenario to present: filters the catalog by position and skill
+/// gates, then draws at random. Falls back to the whole catalog when nothing
+/// matches the player.
+///
+/// Shared by [`match_clock_system`] and the web frontend.
+pub fn pick_scenario<'a, R: Rng + ?Sized>(
+    rng: &mut R,
+    scenarios: &'a [Opportunity],
+    position: PlayerPosition,
+    skills: &Skills,
+) -> Option<&'a Opportunity> {
+    let matching: Vec<&Opportunity> = scenarios
+        .iter()
+        .filter(|opp| opp.matches_player(position, skills))
+        .collect();
+
+    if !matching.is_empty() {
+        matching.choose(rng).copied()
+    } else {
+        scenarios.choose(rng)
+    }
+}
+
 /// Background football commentary pool.
-const BACKGROUND_COMMENTARY: &[&str] = &[
+pub const BACKGROUND_COMMENTARY: &[&str] = &[
     "Both teams fighting for midfield control...",
     "A switch of play opens up space on the right flank.",
     "Solid defensive recovery halts the opposing counter-attack.",
@@ -2855,24 +2878,9 @@ pub fn match_clock_system(
             director.is_paused = true;
 
             // Determine player position and skill filter
-            let player_data = player_query.iter().next();
-
-            let matching_scenarios: Vec<&Opportunity> = catalog
-                .scenarios
-                .iter()
-                .filter(|opp| {
-                    if let Some((pos, skills)) = player_data {
-                        opp.matches_player(*pos, skills)
-                    } else {
-                        true
-                    }
-                })
-                .collect();
-
-            let selected = if !matching_scenarios.is_empty() {
-                matching_scenarios.choose(&mut rng).copied()
-            } else {
-                catalog.scenarios.choose(&mut rng)
+            let selected = match player_query.iter().next() {
+                Some((pos, skills)) => pick_scenario(&mut rng, &catalog.scenarios, *pos, skills),
+                None => catalog.scenarios.choose(&mut rng),
             };
 
             if let Some(opp) = selected {

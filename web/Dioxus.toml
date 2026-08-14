@@ -1,0 +1,9 @@
+[application]
+name = "roguefoot"
+
+[web.app]
+title = "rogueFoot — Division 4"
+base_path = "/"
+
+[web.watcher]
+reload_html = true

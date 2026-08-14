@@ -19,6 +19,54 @@ pub struct MatchStateUpdatedEvent {
     pub outcome_tier: OutcomeTier,
 }
 
+/// Applies a dice resolution to the live match: rating (clamped 1–10), momentum
+/// carry-over and the score (a goal on effective net `>= 2`, one conceded on `<= -2`).
+///
+/// Pure counterpart of [`outcome_translator_system`], shared with the web
+/// frontend so both move the scoreboard the same way.
+pub fn apply_resolution_to_match(
+    match_state: &mut MatchState,
+    net_successes: i32,
+    outcome_tier_shift: i8,
+    config: &GameConfig,
+) -> MatchStateUpdatedEvent {
+    let old_rating = match_state.player_match_rating;
+    let outcome_tier =
+        OutcomeTier::from_net_successes_with_shift(net_successes, outcome_tier_shift, config);
+
+    // Update match state rating with tiered impact
+    let rating_change = outcome_tier.rating_impact();
+    let new_rating = (old_rating + rating_change).clamp(1.0, 10.0);
+    match_state.player_match_rating = new_rating;
+    match_state.last_outcome_tier = Some(outcome_tier);
+    match_state.bonus_player_dice_next = outcome_tier.momentum_bonus();
+
+    // Calculate Game Impact (Score) using effective net successes
+    let mut goal_scored_player = false;
+    let mut goal_scored_opponent = false;
+
+    let effective_net = net_successes + outcome_tier_shift as i32;
+    if effective_net >= 2 {
+        match_state.player_team_score = match_state.player_team_score.saturating_add(1);
+        goal_scored_player = true;
+    } else if effective_net <= -2 {
+        match_state.opponent_team_score = match_state.opponent_team_score.saturating_add(1);
+        goal_scored_opponent = true;
+    }
+
+    MatchStateUpdatedEvent {
+        old_rating,
+        new_rating,
+        rating_change,
+        goal_scored_player,
+        goal_scored_opponent,
+        player_team_score: match_state.player_team_score,
+        opponent_team_score: match_state.opponent_team_score,
+        net_successes,
+        outcome_tier,
+    }
+}
+
 /// Outcome Translator System: Listens for `ActionResolutionResultEvent`, updates `MatchState`,
 /// and emits `MatchStateUpdatedEvent` and `ResumeMatchEvent`.
 pub fn outcome_translator_system(
@@ -29,45 +77,13 @@ pub fn outcome_translator_system(
     mut resume_events: EventWriter<ResumeMatchEvent>,
 ) {
     for res in result_events.read() {
-        let old_rating = match_state.player_match_rating;
-        let outcome_tier = OutcomeTier::from_net_successes_with_shift(
+        let updated = apply_resolution_to_match(
+            &mut match_state,
             res.net_successes,
             res.outcome_tier_shift,
             &config,
         );
-
-        // Update match state rating with tiered impact
-        let rating_change = outcome_tier.rating_impact();
-        let new_rating = (old_rating + rating_change).clamp(1.0, 10.0);
-        match_state.player_match_rating = new_rating;
-        match_state.last_outcome_tier = Some(outcome_tier);
-        match_state.bonus_player_dice_next = outcome_tier.momentum_bonus();
-
-        // Calculate Game Impact (Score) using effective net successes
-        let mut goal_scored_player = false;
-        let mut goal_scored_opponent = false;
-
-        let effective_net = res.net_successes + res.outcome_tier_shift as i32;
-        if effective_net >= 2 {
-            match_state.player_team_score = match_state.player_team_score.saturating_add(1);
-            goal_scored_player = true;
-        } else if effective_net <= -2 {
-            match_state.opponent_team_score = match_state.opponent_team_score.saturating_add(1);
-            goal_scored_opponent = true;
-        }
-
-        // Emit MatchStateUpdatedEvent
-        state_updated_events.send(MatchStateUpdatedEvent {
-            old_rating,
-            new_rating,
-            rating_change,
-            goal_scored_player,
-            goal_scored_opponent,
-            player_team_score: match_state.player_team_score,
-            opponent_team_score: match_state.opponent_team_score,
-            net_successes: res.net_successes,
-            outcome_tier,
-        });
+        state_updated_events.send(updated);
 
         // Tell Match Director to resume simulation
         resume_events.send(ResumeMatchEvent);

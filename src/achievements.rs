@@ -89,6 +89,50 @@ impl MetaProfile {
     pub fn is_unlocked(&self, id: &str) -> bool {
         self.unlocked_achievements.contains(id)
     }
+
+    /// Registers a completed match and returns the achievements it just unlocked.
+    ///
+    /// Pure counterpart of [`achievement_evaluation_system`], shared with the web
+    /// frontend so both award the exact same set.
+    pub fn evaluate_match(
+        &mut self,
+        player_team_score: u8,
+        opponent_team_score: u8,
+        final_rating: f32,
+        catalog: &AchievementCatalog,
+    ) -> Vec<Achievement> {
+        let mut unlocked = Vec::new();
+        self.career_matches_played = self.career_matches_played.saturating_add(1);
+
+        if player_team_score > opponent_team_score {
+            self.unlock_into("first_win", catalog, &mut unlocked);
+            if opponent_team_score == 0 {
+                self.unlock_into("clean_sheet", catalog, &mut unlocked);
+            }
+        }
+
+        if final_rating >= 9.0 {
+            self.unlock_into("masterclass", catalog, &mut unlocked);
+        }
+
+        unlocked
+    }
+
+    /// Registers a promotion and returns the achievements it just unlocked.
+    pub fn evaluate_promotion(&mut self, catalog: &AchievementCatalog) -> Vec<Achievement> {
+        let mut unlocked = Vec::new();
+        self.career_seasons_won = self.career_seasons_won.saturating_add(1);
+        self.unlock_into("div3_promotion", catalog, &mut unlocked);
+        unlocked
+    }
+
+    fn unlock_into(&mut self, id: &str, catalog: &AchievementCatalog, out: &mut Vec<Achievement>) {
+        if self.unlock(id) {
+            if let Some(achievement) = catalog.get(id) {
+                out.push(achievement.clone());
+            }
+        }
+    }
 }
 
 /// Event emitted when an achievement is unlocked during gameplay.
@@ -106,44 +150,21 @@ pub fn achievement_evaluation_system(
     mut unlocked_events: EventWriter<AchievementUnlockedEvent>,
 ) {
     for match_ev in match_events.read() {
-        meta_profile.career_matches_played = meta_profile.career_matches_played.saturating_add(1);
-
-        if match_ev.player_team_score > match_ev.opponent_team_score {
-            if meta_profile.unlock("first_win") {
-                if let Some(ach) = catalog.get("first_win") {
-                    unlocked_events.send(AchievementUnlockedEvent {
-                        achievement: ach.clone(),
-                    });
-                }
-            }
-
-            if match_ev.opponent_team_score == 0 && meta_profile.unlock("clean_sheet") {
-                if let Some(ach) = catalog.get("clean_sheet") {
-                    unlocked_events.send(AchievementUnlockedEvent {
-                        achievement: ach.clone(),
-                    });
-                }
-            }
-        }
-
-        if match_ev.final_rating >= 9.0 && meta_profile.unlock("masterclass") {
-            if let Some(ach) = catalog.get("masterclass") {
-                unlocked_events.send(AchievementUnlockedEvent {
-                    achievement: ach.clone(),
-                });
-            }
+        let unlocked = meta_profile.evaluate_match(
+            match_ev.player_team_score,
+            match_ev.opponent_team_score,
+            match_ev.final_rating,
+            &catalog,
+        );
+        for achievement in unlocked {
+            unlocked_events.send(AchievementUnlockedEvent { achievement });
         }
     }
 
     for season_ev in season_events.read() {
         if season_ev.is_promoted {
-            meta_profile.career_seasons_won = meta_profile.career_seasons_won.saturating_add(1);
-            if meta_profile.unlock("div3_promotion") {
-                if let Some(ach) = catalog.get("div3_promotion") {
-                    unlocked_events.send(AchievementUnlockedEvent {
-                        achievement: ach.clone(),
-                    });
-                }
+            for achievement in meta_profile.evaluate_promotion(&catalog) {
+                unlocked_events.send(AchievementUnlockedEvent { achievement });
             }
         }
     }

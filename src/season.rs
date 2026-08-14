@@ -38,7 +38,62 @@ pub struct SeasonState {
     pub player_ratings_history: Vec<f32>,
 }
 
+/// Pure result of recording a completed fixture into the season table.
+///
+/// Shared by the Bevy season system and the web frontend so both read the same
+/// promotion / sacking verdict from a single implementation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct SeasonOutcome {
+    pub match_day_completed: u8,
+    pub points_awarded: u8,
+    pub total_points: u8,
+    pub average_rating: f32,
+    pub is_season_finished: bool,
+    pub is_fired: bool,
+    pub is_promoted: bool,
+}
+
 impl SeasonState {
+    /// Records a finished fixture: awards league points (3/1/0), stores the
+    /// rating, advances the match day and reports the campaign verdict.
+    pub fn record_match(
+        &mut self,
+        player_team_score: u8,
+        opponent_team_score: u8,
+        final_rating: f32,
+        config: &GameConfig,
+    ) -> SeasonOutcome {
+        let points_awarded = if player_team_score > opponent_team_score {
+            self.team_wins = self.team_wins.saturating_add(1);
+            self.team_points = self.team_points.saturating_add(3);
+            3
+        } else if player_team_score == opponent_team_score {
+            self.team_draws = self.team_draws.saturating_add(1);
+            self.team_points = self.team_points.saturating_add(1);
+            1
+        } else {
+            self.team_losses = self.team_losses.saturating_add(1);
+            0
+        };
+
+        self.player_ratings_history.push(final_rating);
+        self.current_match_day = self.current_match_day.saturating_add(1);
+
+        let average_rating = self.average_rating();
+        let is_season_finished = self.current_match_day >= config.matches_per_season;
+
+        SeasonOutcome {
+            match_day_completed: self.current_match_day,
+            points_awarded,
+            total_points: self.team_points,
+            average_rating,
+            is_season_finished,
+            is_fired: average_rating < config.minimum_rating_threshold,
+            is_promoted: is_season_finished
+                && (self.team_points >= config.promotion_point_target),
+        }
+    }
+
     /// Calculates the arithmetic mean rating of the player across the season.
     pub fn average_rating(&self) -> f32 {
         if self.player_ratings_history.is_empty() {
@@ -68,36 +123,22 @@ pub fn season_progression_system(
     mut season_progressed_events: EventWriter<SeasonProgressedEvent>,
 ) {
     for event in match_completed_events.read() {
-        let points_awarded = if event.player_team_score > event.opponent_team_score {
-            season_state.team_wins = season_state.team_wins.saturating_add(1);
-            season_state.team_points = season_state.team_points.saturating_add(3);
-            3
-        } else if event.player_team_score == event.opponent_team_score {
-            season_state.team_draws = season_state.team_draws.saturating_add(1);
-            season_state.team_points = season_state.team_points.saturating_add(1);
-            1
-        } else {
-            season_state.team_losses = season_state.team_losses.saturating_add(1);
-            0
-        };
-
-        season_state.player_ratings_history.push(event.final_rating);
-        season_state.current_match_day = season_state.current_match_day.saturating_add(1);
-
-        let avg_rating = season_state.average_rating();
-        let is_season_finished = season_state.current_match_day >= config.matches_per_season;
-        let is_fired = avg_rating < config.minimum_rating_threshold;
-        let is_promoted = is_season_finished && (season_state.team_points >= config.promotion_point_target);
+        let outcome = season_state.record_match(
+            event.player_team_score,
+            event.opponent_team_score,
+            event.final_rating,
+            &config,
+        );
 
         season_progressed_events.send(SeasonProgressedEvent {
-            match_day_completed: season_state.current_match_day,
-            points_awarded,
-            total_points: season_state.team_points,
+            match_day_completed: outcome.match_day_completed,
+            points_awarded: outcome.points_awarded,
+            total_points: outcome.total_points,
             final_rating: event.final_rating,
-            average_rating: avg_rating,
-            is_season_finished,
-            is_fired,
-            is_promoted,
+            average_rating: outcome.average_rating,
+            is_season_finished: outcome.is_season_finished,
+            is_fired: outcome.is_fired,
+            is_promoted: outcome.is_promoted,
         });
     }
 }

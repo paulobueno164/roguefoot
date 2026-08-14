@@ -1,73 +1,69 @@
 # rogueFoot — frontend web
 
-Versão jogável no browser do rogueFoot (o jogo de terminal em Rust continua
-intocado em `../src`). Vite + React + TypeScript, sem backend: as regras rodam
-em JS e o progresso fica em `localStorage`.
+Versão jogável no browser do rogueFoot. O jogo de terminal em `../src` continua
+intocado — e é literalmente o mesmo código: este crate compila o
+`football_roguelike` para `wasm32-unknown-unknown` e desenha as telas com
+[Dioxus](https://dioxuslabs.com). **Não há JavaScript no projeto**; o único JS é
+o glue gerado pelo `wasm-bindgen` durante o build.
+
+Sem backend: o progresso fica em `localStorage`.
 
 ## Rodar
 
 ```bash
-npm install
-npm run dev
+cargo install dioxus-cli
+rustup target add wasm32-unknown-unknown
 ```
 
-Abre em `http://localhost:5173`. Outros comandos:
+Depois, de dentro de `web/`:
+
+```bash
+dx serve
+```
+
+Abre em `http://localhost:8080`. Outros comandos:
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run dev` | servidor de desenvolvimento (regenera os cenários antes) |
-| `npm run build` | `tsc --noEmit` + build de produção em `dist/` |
-| `npm run preview` | serve o build de produção |
-| `npm test` | testes do motor (vitest) |
-| `npm run gen:scenarios` | regenera `src/scenarios.js` a partir do Rust |
+| `dx serve` | servidor de desenvolvimento com hot reload |
+| `dx build --release` | bundle de produção em `../target/dx/roguefoot_web/release/web/public` |
+| `cargo check -p roguefoot_web --target wasm32-unknown-unknown` | checagem rápida sem bundle |
 
-## Cenários: o Rust é a fonte da verdade
+O `cargo test` e o `cargo run` na raiz continuam falando só do jogo de terminal:
+o workspace tem `default-members = ["."]`.
 
-`src/scenarios.js` é **gerado** — está no `.gitignore` e nunca deve ser editado à
-mão. Ele sai de `../src/match_director.rs` via:
+## O Rust é a única fonte da verdade
 
-```bash
-npm run gen:scenarios
-```
+Não existe motor duplicado. Toda regra vem do crate de cima por chamada direta:
 
-que é o mesmo que `node ../tools/extract_scenarios.mjs ../src/match_director.rs src/scenarios.js`.
-`dev`, `build` e `test` já rodam isso automaticamente (scripts `pre*`), então
-mexer nos cenários do Rust basta — o JS acompanha. A saída esperada hoje é:
+| O que | De onde |
+| --- | --- |
+| rolagem de dados, tiers | `resolution::roll_dice_pool`, `OutcomeTier::from_net_successes_with_shift` |
+| rating, momentum, gols | `outcome_translator::apply_resolution_to_match` |
+| pools, target number | `OpportunityAction::calculate_player_dice_pool` / `calculate_npc_dice_pool` / `calculate_player_target_number` |
+| cenários e lead-up | `match_director::{build_default_scenarios, pick_scenario, simulate_precursor_leadup, momentum_preamble}` |
+| tabela, promoção, demissão | `season::SeasonState::record_match` |
+| XP e treino | `progression::{match_xp_reward, try_upgrade_stat}` |
+| conquistas | `achievements::MetaProfile::{evaluate_match, evaluate_promotion}` |
 
-```
-12 cenários · 86 ações · 5 passos encadeados · 12 linhas de comentário
-```
-
-(86 = ações de topo **mais** as dos passos encadeados; são 61 no primeiro nível.)
-
-A tipagem do arquivo gerado fica em `src/scenarios.d.ts`.
+Mexeu na regra em Rust? O browser acompanha sozinho. `src/engine.rs` aqui só
+orquestra (qual tela, qual minuto, o que já foi para o feed) — se você se pegar
+escrevendo uma fórmula nele, ela pertence ao crate de cima.
 
 ## Estrutura
 
 ```
-src/
-├── engine.ts        # regras portadas do Rust: funções puras + GameEngine
-├── engine.test.ts   # testes espelhando tests/*.rs e os testes in-file do Rust
-├── types.ts         # tipos espelhando as structs do Rust
-├── scenarios.js     # GERADO — banco de cenários
-├── hotkeys.tsx      # teclado 1–9 + Enter
-├── styles.css       # tokens de design e classes
-├── App.tsx          # roteamento de telas e relógio da partida
-├── components/      # Header, ListButton, Dots
-└── screens/         # as 10 telas do handoff
+web/
+├── Cargo.toml
+├── Dioxus.toml
+├── assets/styles.css   # tokens de design e classes do handoff
+└── src/
+    ├── main.rs         # launch, roteamento de telas, relógio da partida
+    ├── engine.rs       # estado da UI + orquestração (sem regras próprias)
+    ├── storage.rs      # localStorage tolerante a falha
+    ├── hotkeys.rs      # teclado 1–9 + Enter (um listener na window)
+    └── ui/             # Header, ListButton, Dots e as 10 telas
 ```
-
-`engine.ts` não importa React nem toca no DOM: recebe um `rng` e um `StoragePort`
-por injeção, o que deixa tudo testável e prepara a troca por wasm (ver
-`../PROPOSTA_WASM.md`).
-
-## Regras duplicadas — atenção
-
-Enquanto o motor for JS, cada fórmula existe em dois lugares. Se mexer em
-`resolution.rs`, `outcome_translator.rs`, `data_config.rs`, `progression.rs`,
-`season.rs` ou `achievements.rs`, atualize `engine.ts` e rode `npm test` — os
-testes daqui são os mesmos números dos testes do Rust. **Divergência entre os
-dois: o Rust ganha.**
 
 ## Persistência
 
@@ -75,8 +71,8 @@ Três chaves em `localStorage`, com o mesmo shape do `SaveData`/`MetaProfile` de
 `../src/persistence.rs`:
 
 - `roguefoot.run.v1` — run ativa (`position`, `attributes`, `skills`,
-  `experience`, `season`). `season.results[]` é adição do frontend, para os pips
-  do calendário.
+  `experience`, `season`) mais `results[]`, adição do frontend para os pips do
+  calendário.
 - `roguefoot.meta.v1` — achievements e carreira.
 - `roguefoot.settings.v1` — velocidade e detalhe dos dados.
 
@@ -89,4 +85,4 @@ A run é apagada quando a temporada acaba (promovido, demitido ou alvo perdido) 
   sozinho) — dá tempo de ler o resultado.
 - O fim de temporada vira tela com `NEW CAMPAIGN` / `main menu`, em vez do
   `AppExit` do `season_conclusion_system`.
-- O relógio pausa em `visibilitychange: hidden` e retoma quando a aba volta.
+- O relógio pausa quando a aba fica escondida e retoma quando ela volta.
